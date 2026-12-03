@@ -1,0 +1,37 @@
+{
+  "pack": "aws",
+  "version": "1.0.0",
+  "rules": [
+    {
+      "id": "AWS-IAM-001",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "forbid_substring",
+      "field": "iam_actions",
+      "forbidden": "*",
+      "message": "IAM policy contains wildcard action '*'; restrict workspace role actions to least privilege.",
+      "remediation": "Replace '*' with explicit service actions required by the workspace runner.",
+      "source_url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+    },
+    {
+      "id": "AWS-EBS-002",
+      "severity": "high",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "ebs_encrypted",
+      "message": "Workspace root/data EBS volume must enforce encryption at rest.",
+      "remediation": "Set ebs_encrypted = true in the workspace storage block.",
+      "source_url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+    },
+    {
+      "id": "AWS-IMDS-003",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "imdsv2_required",
+      "message": "IMDSv2 must be enforced on workspace nodes to block SSRF credential theft.",
+      "remediation": "Set imdsv2_required = true (http_tokens = required).",
+      "source_url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+    }
+  ]
+}

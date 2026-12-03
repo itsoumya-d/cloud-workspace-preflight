@@ -1,0 +1,26 @@
+{
+  "pack": "azure",
+  "version": "1.0.0",
+  "rules": [
+    {
+      "id": "AZ-RBAC-001",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "aks_rbac_enabled",
+      "message": "AKS Kubernetes RBAC must be enabled for multi-tenant developer workspaces.",
+      "remediation": "Set aks_rbac_enabled = true in cluster Terraform configuration.",
+      "source_url": "https://learn.microsoft.com/en-us/azure/aks/operator-best-practices-cluster-security"
+    },
+    {
+      "id": "AZ-ID-002",
+      "severity": "high",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "managed_identity_enabled",
+      "message": "Cluster must authenticate via Azure Managed Identity instead of long-lived service principals.",
+      "remediation": "Set managed_identity_enabled = true on the AKS cluster identity block.",
+      "source_url": "https://learn.microsoft.com/en-us/azure/aks/operator-best-practices-cluster-security"
+    }
+  ]
+}

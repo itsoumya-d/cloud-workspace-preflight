@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0.0",
+  "verified_at": "2026-12-03",
+  "packs": {
+    "aws": {
+      "file": "packs/aws/rules.json",
+      "source_url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+    },
+    "gcp": {
+      "file": "packs/gcp/rules.json",
+      "source_url": "https://cloud.google.com/kubernetes-engine/docs/concepts/security-overview"
+    },
+    "azure": {
+      "file": "packs/azure/rules.json",
+      "source_url": "https://learn.microsoft.com/en-us/azure/aks/operator-best-practices-cluster-security"
+    },
+    "k8s": {
+      "file": "packs/k8s/rules.json",
+      "source_url": "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/"
+    }
+  }
+}
