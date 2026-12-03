@@ -1,0 +1,36 @@
+{
+  "pack": "k8s",
+  "version": "1.0.0",
+  "rules": [
+    {
+      "id": "K8S-RES-001",
+      "severity": "high",
+      "weight": 15,
+      "kind": "require_positive_number",
+      "field": "cpu_limit_millicores",
+      "message": "Workspace container cpu_limit_millicores must be > 0 to avoid noisy-neighbor node exhaustion and misreporting.",
+      "remediation": "Define explicit cpu_limit_millicores > 0 and matching memory_limit_mib.",
+      "source_url": "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/"
+    },
+    {
+      "id": "K8S-SEC-002",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "run_as_non_root",
+      "message": "Workspace container securityContext must enforce run_as_non_root = true.",
+      "remediation": "Set securityContext.runAsNonRoot (run_as_non_root = true) and drop root capabilities.",
+      "source_url": "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/"
+    },
+    {
+      "id": "K8S-AI-003",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "model_proxy_auth_required",
+      "message": "LLM routing proxy must enforce token authentication so coding agents cannot exfiltrate shared model keys.",
+      "remediation": "Set model_proxy_auth_required = true and inject scoped ephemeral proxy tokens.",
+      "source_url": "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "iam_actions": ["s3:*"],
+  "ebs_encrypted": false,
+  "imdsv2_required": false,
+  "ingress_cidrs": ["0.0.0.0/0"],
+  "workload_identity_enabled": false,
+  "aks_rbac_enabled": false,
+  "managed_identity_enabled": false,
+  "cpu_limit_millicores": 0,
+  "run_as_non_root": false,
+  "model_proxy_auth_required": false
+}

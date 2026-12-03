@@ -1,0 +1,27 @@
+{
+  "pack": "gcp",
+  "version": "1.0.0",
+  "rules": [
+    {
+      "id": "GCP-NET-001",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "forbid_substring",
+      "field": "ingress_cidrs",
+      "forbidden": "0.0.0.0/0",
+      "message": "Workspace ingress exposes 0.0.0.0/0 publicly; require private VPC or corporate CIDR allowlist.",
+      "remediation": "Restrict ingress_cidrs to VPC ranges or authenticated identity-aware proxy tunnels.",
+      "source_url": "https://cloud.google.com/kubernetes-engine/docs/concepts/security-overview"
+    },
+    {
+      "id": "GCP-ID-002",
+      "severity": "high",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "workload_identity_enabled",
+      "message": "GKE Workload Identity must be enabled instead of static JSON node service-account keys.",
+      "remediation": "Set workload_identity_enabled = true on the GKE node pool and service account binding.",
+      "source_url": "https://cloud.google.com/kubernetes-engine/docs/concepts/security-overview"
+    }
+  ]
+}
