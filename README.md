@@ -23,6 +23,7 @@ Measured on this repository with `python3 -m cloud_preflight.bench`:
 | `k8s` | [packs/k8s/rules.json](packs/k8s/rules.json) | 3 | [Kubernetes Resource Management](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/) |
 | `docker` | [packs/docker/rules.json](packs/docker/rules.json) | 4 | [Dockerfile Best Practices](https://docs.docker.com/develop/develop-images/dockerfile_best-practices/) |
 | `privacy` | [packs/privacy/rules.json](packs/privacy/rules.json) | 4 | [California CCPA Privacy Guidance](https://oag.ca.gov/privacy/ccpa) |
+| `azure_deploy` | [packs/azure_deploy/rules.json](packs/azure_deploy/rules.json) | 6 | [Azure Storage, App Service & Key Vault Security Docs](https://learn.microsoft.com/en-us/azure/storage/blobs/anonymous-read-access-prevent) |
 
 ## Quick Start (1 Command, Zero Third-Party Runtime Dependencies)
 
@@ -70,3 +71,27 @@ print(report.passed, report.score, report.evaluated_rules_count)
 - Parses top-level `FROM`, `USER`, and `HEALTHCHECK` Dockerfile directives and normalized JSON runtime metadata rather than running live container builds or Kubernetes API discovery.
 
 - Raw `.tf` HCL / multi-document YAML AST parsing and live cluster `kubectl` inspection are not covered in this initial release.
+
+## Azure Cloud Deployment Preflight (`azure_deploy`)
+
+`cloud_preflight.azure_deploy` (`audit_azure_deployment`, `extract_arm_deployment_spec`, CLI `audit-azure`) extracts Azure Storage (`supportsHttpsTrafficOnly`, `allowBlobPublicAccess`, `minimumTlsVersion`), App Service (`httpsOnly`, `minTlsVersion`, `identity.type`), Key Vault (`enableRbacAuthorization`), and log retention settings from Azure ARM/Bicep JSON templates and scores them against declarative `packs/azure_deploy/rules.json`.
+
+Measured with `python3 -m cloud_preflight.bench` and `pytest -v`:
+- Azure deployment controls caught before this addition: `0 / 6` (`flawed_azure_score: 0`)
+- Azure deployment controls caught after this addition: `6 / 6` (`hardened_azure_score: 100`, `7 / 7` tests in `tests/test_azure_deploy.py` passing)
+
+```bash
+python3 -m cloud_preflight.cli audit-azure ./deploy/main.json
+```
+
+```python
+from cloud_preflight import audit_azure_deployment
+from cloud_preflight.bench import HARDENED_ARM_TEMPLATE
+
+report = audit_azure_deployment(HARDENED_ARM_TEMPLATE, target_name="prod-rg")
+print(report.passed, report.score, report.evaluated_rules_count)
+```
+
+### Limits
+- Inspects compiled ARM/Bicep JSON `resources[]` templates locally without invoking `az deployment group what-if` or calling Azure Resource Manager APIs.
+- ARM nested linked templates (`Microsoft.Resources/deployments`) and Bicep source `.bicep` parsing (before `az bicep build`) are not covered yet.

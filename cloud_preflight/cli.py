@@ -7,6 +7,7 @@ import json
 import sys
 from pathlib import Path
 
+from .azure_deploy import audit_azure_deployment
 from .preflight import PreflightConfigError, audit_workspace, load_workspace_spec
 from .service_preflight import audit_dockerfile_service
 
@@ -16,7 +17,7 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     audit_cmd = sub.add_parser("audit", help="Audit a workspace JSON manifest against rule packs")
     audit_cmd.add_argument("manifest", type=Path, help="Path to workspace manifest JSON")
-    audit_cmd.add_argument("--pack", action="append", dest="packs", required=True, help="Rule pack name (aws, gcp, azure, k8s, docker, privacy)")
+    audit_cmd.add_argument("--pack", action="append", dest="packs", required=True, help="Rule pack name (aws, gcp, azure, k8s, docker, privacy, azure_deploy)")
     audit_cmd.add_argument("--min-score", type=int, default=80, help="Minimum passing compliance score (0-100)")
     audit_cmd.add_argument("--ledger", type=Path, default=None, help="Optional JSONL audit ledger path")
 
@@ -27,6 +28,12 @@ def main(argv: list[str] | None = None) -> int:
     svc_cmd.add_argument("--min-score", type=int, default=80, help="Minimum passing compliance score (0-100)")
     svc_cmd.add_argument("--ledger", type=Path, default=None, help="Optional JSONL audit ledger path")
 
+    az_cmd = sub.add_parser("audit-azure", help="Audit an Azure ARM/Bicep JSON deployment template against azure_deploy")
+    az_cmd.add_argument("template", type=Path, help="Path to Azure ARM/Bicep JSON deployment template")
+    az_cmd.add_argument("--pack", action="append", dest="packs", default=None, help="Optional pack list (defaults to azure_deploy)")
+    az_cmd.add_argument("--min-score", type=int, default=80, help="Minimum passing compliance score (0-100)")
+    az_cmd.add_argument("--ledger", type=Path, default=None, help="Optional JSONL audit ledger path")
+
     args = parser.parse_args(argv)
     try:
         if args.command == "audit-service":
@@ -35,6 +42,9 @@ def main(argv: list[str] | None = None) -> int:
             df_text = args.dockerfile.read_text(encoding="utf-8")
             rt = load_workspace_spec(args.runtime)
             report = audit_dockerfile_service(df_text, rt, target_name=args.dockerfile.name, packs=args.packs, min_score=args.min_score)
+        elif args.command == "audit-azure":
+            tpl = load_workspace_spec(args.template)
+            report = audit_azure_deployment(tpl, target_name=args.template.name, packs=args.packs, min_score=args.min_score)
         else:
             spec = load_workspace_spec(args.manifest)
             report = audit_workspace(

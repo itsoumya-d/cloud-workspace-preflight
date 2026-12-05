@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "verified_at": "2026-12-03",
+  "verified_at": "2026-12-05",
   "packs": {
     "aws": {
       "file": "packs/aws/rules.json",
@@ -25,6 +25,10 @@
     "privacy": {
       "file": "packs/privacy/rules.json",
       "source_url": "https://oag.ca.gov/privacy/ccpa"
+    },
+    "azure_deploy": {
+      "file": "packs/azure_deploy/rules.json",
+      "source_url": "https://learn.microsoft.com/en-us/azure/storage/blobs/anonymous-read-access-prevent"
     }
   }
 }
