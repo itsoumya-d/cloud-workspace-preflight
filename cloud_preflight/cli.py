@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from .preflight import PreflightConfigError, audit_workspace, load_workspace_spec
+from .service_preflight import audit_dockerfile_service
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -15,19 +16,33 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     audit_cmd = sub.add_parser("audit", help="Audit a workspace JSON manifest against rule packs")
     audit_cmd.add_argument("manifest", type=Path, help="Path to workspace manifest JSON")
-    audit_cmd.add_argument("--pack", action="append", dest="packs", required=True, help="Rule pack name (aws, gcp, azure, k8s)")
+    audit_cmd.add_argument("--pack", action="append", dest="packs", required=True, help="Rule pack name (aws, gcp, azure, k8s, docker, privacy)")
     audit_cmd.add_argument("--min-score", type=int, default=80, help="Minimum passing compliance score (0-100)")
     audit_cmd.add_argument("--ledger", type=Path, default=None, help="Optional JSONL audit ledger path")
 
+    svc_cmd = sub.add_parser("audit-service", help="Audit a Dockerfile + runtime config JSON against docker and privacy packs")
+    svc_cmd.add_argument("dockerfile", type=Path, help="Path to Dockerfile")
+    svc_cmd.add_argument("--runtime", type=Path, required=True, help="Path to web service runtime JSON config")
+    svc_cmd.add_argument("--pack", action="append", dest="packs", default=None, help="Optional pack list (defaults to docker + privacy)")
+    svc_cmd.add_argument("--min-score", type=int, default=80, help="Minimum passing compliance score (0-100)")
+    svc_cmd.add_argument("--ledger", type=Path, default=None, help="Optional JSONL audit ledger path")
+
     args = parser.parse_args(argv)
     try:
-        spec = load_workspace_spec(args.manifest)
-        report = audit_workspace(
-            spec,
-            args.packs,
-            target_name=args.manifest.name,
-            min_score=args.min_score,
-        )
+        if args.command == "audit-service":
+            if not args.dockerfile.is_file():
+                raise PreflightConfigError("DOCKERFILE_NOT_FOUND", f"Dockerfile not found: {args.dockerfile}")
+            df_text = args.dockerfile.read_text(encoding="utf-8")
+            rt = load_workspace_spec(args.runtime)
+            report = audit_dockerfile_service(df_text, rt, target_name=args.dockerfile.name, packs=args.packs, min_score=args.min_score)
+        else:
+            spec = load_workspace_spec(args.manifest)
+            report = audit_workspace(
+                spec,
+                args.packs,
+                target_name=args.manifest.name,
+                min_score=args.min_score,
+            )
     except PreflightConfigError as exc:
         print(json.dumps({"error": exc.code, "message": str(exc)}), file=sys.stderr)
         return 1

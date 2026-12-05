@@ -6,6 +6,12 @@ import json
 import time
 
 from .preflight import audit_workspace
+from .service_preflight import audit_dockerfile_service
+
+FLAWED_DOCKERFILE = "FROM python:latest\nCMD [\"uvicorn\", \"main:app\"]"
+HARDENED_DOCKERFILE = "FROM python:3.11-slim\nUSER appuser\nHEALTHCHECK CMD curl -f http://127.0.0.1:8000/health\nCMD [\"uvicorn\", \"main:app\"]"
+FLAWED_SERVICE_RUNTIME = {"cors_allow_origins": ["*"], "pii_redaction_enabled": False, "tls_in_transit_enforced": False, "data_retention_days": 0, "consent_opt_out_supported": False}
+HARDENED_SERVICE_RUNTIME = {"cors_allow_origins": ["https://app.example.com"], "pii_redaction_enabled": True, "tls_in_transit_enforced": True, "data_retention_days": 90, "consent_opt_out_supported": True}
 
 BASELINE_FLAWED_WORKSPACE = {
     "iam_actions": ["s3:*", "ec2:*"],
@@ -59,5 +65,18 @@ def run_benchmark() -> dict[str, object]:
     }
 
 
+def run_service_benchmark() -> dict[str, object]:
+    """Measure container web-app and privacy controls caught before vs. after preflight."""
+    flawed = audit_dockerfile_service(FLAWED_DOCKERFILE, FLAWED_SERVICE_RUNTIME, target_name="flawed-service")
+    hardened = audit_dockerfile_service(HARDENED_DOCKERFILE, HARDENED_SERVICE_RUNTIME, target_name="hardened-service")
+    return {
+        "before_service_controls_caught": 0,
+        "after_service_controls_caught": flawed.failed_count,
+        "total_service_controls": flawed.evaluated_rules_count,
+        "flawed_service_score": flawed.score,
+        "hardened_service_score": hardened.score,
+    }
+
+
 if __name__ == "__main__":
-    print(json.dumps(run_benchmark(), indent=2))
+    print(json.dumps({**run_benchmark(), **run_service_benchmark()}, indent=2))

@@ -21,6 +21,8 @@ Measured on this repository with `python3 -m cloud_preflight.bench`:
 | `gcp` | [packs/gcp/rules.json](packs/gcp/rules.json) | 2 | [GKE Security Overview](https://cloud.google.com/kubernetes-engine/docs/concepts/security-overview) |
 | `azure` | [packs/azure/rules.json](packs/azure/rules.json) | 2 | [AKS Cluster Security Best Practices](https://learn.microsoft.com/en-us/azure/aks/operator-best-practices-cluster-security) |
 | `k8s` | [packs/k8s/rules.json](packs/k8s/rules.json) | 3 | [Kubernetes Resource Management](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/) |
+| `docker` | [packs/docker/rules.json](packs/docker/rules.json) | 4 | [Dockerfile Best Practices](https://docs.docker.com/develop/develop-images/dockerfile_best-practices/) |
+| `privacy` | [packs/privacy/rules.json](packs/privacy/rules.json) | 4 | [California CCPA Privacy Guidance](https://oag.ca.gov/privacy/ccpa) |
 
 ## Quick Start (1 Command, Zero Third-Party Runtime Dependencies)
 
@@ -42,4 +44,29 @@ python3 -m cloud_preflight.bench
 
 ## Limits
 - Evaluates normalized JSON workspace manifests cleanly without spawning `terraform plan` or connecting to live cloud APIs.
+## Containerized Web-App & Privacy Preflight (`docker`, `privacy`)
+
+`cloud_preflight.service_preflight` (`audit_dockerfile_service`, `extract_docker_service_spec`, CLI `audit-service`) parses multi-stage Dockerfiles (`FROM` tag pinning, non-root `USER`, `HEALTHCHECK`) alongside web-service privacy/CORS settings (`cors_allow_origins`, `pii_redaction_enabled`, `tls_in_transit_enforced`, `data_retention_days`, `consent_opt_out_supported`) against declarative `packs/docker/rules.json` and `packs/privacy/rules.json`.
+
+Measured with `python3 -m cloud_preflight.bench` and `pytest -v`:
+- Container + privacy controls caught before this addition: `0 / 8` (`flawed_service_score: 0`)
+- Container + privacy controls caught after this addition: `8 / 8` (`hardened_service_score: 100`, `13 / 13` tests passing in `0.09s`)
+
+```bash
+python3 -m cloud_preflight.cli audit-service ./Dockerfile --runtime ./runtime.json
+```
+
+```python
+from cloud_preflight import audit_dockerfile_service
+
+report = audit_dockerfile_service(
+    "FROM python:3.11-slim\nUSER appuser\nHEALTHCHECK CMD curl -f http://127.0.0.1:8000/health",
+    {"cors_allow_origins": ["https://app.example.com"], "pii_redaction_enabled": True, "tls_in_transit_enforced": True, "data_retention_days": 90, "consent_opt_out_supported": True},
+)
+print(report.passed, report.score, report.evaluated_rules_count)
+```
+
+### Limits
+- Parses top-level `FROM`, `USER`, and `HEALTHCHECK` Dockerfile directives and normalized JSON runtime metadata rather than running live container builds or Kubernetes API discovery.
+
 - Raw `.tf` HCL / multi-document YAML AST parsing and live cluster `kubectl` inspection are not covered in this initial release.

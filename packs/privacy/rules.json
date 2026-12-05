@@ -1,0 +1,46 @@
+{
+  "pack": "privacy",
+  "version": "1.0.0",
+  "rules": [
+    {
+      "id": "PRV-SEC-001",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "pii_redaction_enabled",
+      "message": "Application telemetry and request logs must enable PII redaction.",
+      "remediation": "Set pii_redaction_enabled = true to strip emails, tokens, and identifiers from logs.",
+      "source_url": "https://owasp.org/www-project-top-ten/"
+    },
+    {
+      "id": "PRV-TLS-002",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "tls_in_transit_enforced",
+      "message": "Public web endpoints handling personal information must enforce HTTPS/TLS.",
+      "remediation": "Set tls_in_transit_enforced = true and reject plaintext HTTP ingress.",
+      "source_url": "https://owasp.org/www-project-top-ten/"
+    },
+    {
+      "id": "PRV-RET-003",
+      "severity": "high",
+      "weight": 15,
+      "kind": "require_positive_number",
+      "field": "data_retention_days",
+      "message": "Personal data retention schedule must define a finite positive retention window.",
+      "remediation": "Set data_retention_days > 0 with automated expiry cleanup.",
+      "source_url": "https://oag.ca.gov/privacy/ccpa"
+    },
+    {
+      "id": "PRV-EXP-004",
+      "severity": "high",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "consent_opt_out_supported",
+      "message": "Applications storing personal data must support explicit user consent and opt-out workflows.",
+      "remediation": "Set consent_opt_out_supported = true and expose user deletion/opt-out handlers.",
+      "source_url": "https://oag.ca.gov/privacy/ccpa"
+    }
+  ]
+}

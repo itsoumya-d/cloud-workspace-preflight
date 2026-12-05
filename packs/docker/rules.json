@@ -1,0 +1,48 @@
+{
+  "pack": "docker",
+  "version": "1.0.0",
+  "rules": [
+    {
+      "id": "DOC-IMG-001",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "forbid_substring",
+      "field": "base_image_tag",
+      "forbidden": ":latest",
+      "message": "Container FROM image must pin a specific digest or tag rather than mutable :latest.",
+      "remediation": "Pin base image tag (e.g. python:3.11-slim or node:20-alpine).",
+      "source_url": "https://docs.docker.com/develop/develop-images/dockerfile_best-practices/"
+    },
+    {
+      "id": "DOC-SEC-002",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "non_root_user_configured",
+      "message": "Container image must switch to a non-root USER before running application processes.",
+      "remediation": "Create a dedicated app user and declare USER <non-root> before CMD/ENTRYPOINT.",
+      "source_url": "https://docs.docker.com/develop/develop-images/dockerfile_best-practices/"
+    },
+    {
+      "id": "DOC-OPS-003",
+      "severity": "high",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "healthcheck_endpoint_defined",
+      "message": "Containerized web service should declare HEALTHCHECK or liveness/readiness probes.",
+      "remediation": "Add a Dockerfile HEALTHCHECK or Kubernetes livenessProbe/readinessProbe.",
+      "source_url": "https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/"
+    },
+    {
+      "id": "DOC-WEB-004",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "forbid_substring",
+      "field": "cors_allow_origins",
+      "forbidden": "*",
+      "message": "Web API cors_allow_origins must not expose wildcard '*'.",
+      "remediation": "Replace '*' in cors_allow_origins with explicit allowed frontend origin URLs.",
+      "source_url": "https://owasp.org/www-community/attacks/CORS_OriginHeaderScrutiny"
+    }
+  ]
+}
