@@ -95,3 +95,26 @@ print(report.passed, report.score, report.evaluated_rules_count)
 ### Limits
 - Inspects compiled ARM/Bicep JSON `resources[]` templates locally without invoking `az deployment group what-if` or calling Azure Resource Manager APIs.
 - ARM nested linked templates (`Microsoft.Resources/deployments`) and Bicep source `.bicep` parsing (before `az bicep build`) are not covered yet.
+
+## Verify-and-Repair Loop (`rubric.json`)
+
+`cloud_preflight.verify_repair` (`verify_report`, `repair_and_verify`, CLI `verify-repair`) scores preflight report outputs (`0..100`) against [rubric.json](rubric.json), applies bounded mechanical repairs (at most `3` rounds, writing one JSON line per round to `--ledger`), and leaves non-mechanical critical policy failures untouched for human review.
+
+| Check ID | Check Name | Weight | Threshold | Mechanical | What it checks |
+|---|---|---:|---:|---|---|
+| `VR-01` | `target_name_present` | 20 | 1 | Yes | Non-empty trimmed `target_name` |
+| `VR-02` | `score_in_range` | 20 | 100 | Yes | `0 <= score <= 100` and `max_score == 100` |
+| `VR-03` | `counts_consistent` | 20 | 1 | Yes | Totals match `findings[]` verdicts |
+| `VR-04` | `finding_metadata_valid` | 20 | 1 | Yes | Lowercase `severity` and valid `https://` `source_url` |
+| `VR-05` | `policy_critical_zero` | 20 | 0 | No | Zero critical policy failures (escalated to humans) |
+
+Measured with `python3 -m cloud_preflight.bench`:
+- Before repair on broken mechanical fixture (`BROKEN_MECHANICAL_REPORT`): `before_verify_score: 20 / 100` (fails threshold `80`)
+- After `repair_and_verify` (`1` round): `after_repair_score: 100 / 100` (`passed: True`); non-mechanical critical faults remain unmutated and flagged in `human_review_required`.
+
+```bash
+python3 -m cloud_preflight.cli verify-repair ./report.json --ledger ./repair-ledger.jsonl
+```
+
+### Limits
+- Repairs only deterministic structural, normalization, and derived-count defects; security policy remediation requires human review and confirmation.
