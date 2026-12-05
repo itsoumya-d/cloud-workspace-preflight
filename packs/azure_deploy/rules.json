@@ -1,0 +1,66 @@
+{
+  "pack": "azure_deploy",
+  "version": "1.0.0",
+  "rules": [
+    {
+      "id": "AZ-DEP-001",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "https_only_enforced",
+      "message": "Azure Web Apps (httpsOnly) and Storage Accounts (supportsHttpsTrafficOnly) must enforce HTTPS-only traffic.",
+      "remediation": "Set properties.httpsOnly = true on Microsoft.Web/sites and properties.supportsHttpsTrafficOnly = true on Microsoft.Storage/storageAccounts.",
+      "source_url": "https://learn.microsoft.com/en-us/azure/app-service/configure-ssl-bindings"
+    },
+    {
+      "id": "AZ-DEP-002",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "public_blob_access_disabled",
+      "message": "Azure Storage Accounts must disable anonymous public blob read access (allowBlobPublicAccess = false).",
+      "remediation": "Set properties.allowBlobPublicAccess = false on Microsoft.Storage/storageAccounts.",
+      "source_url": "https://learn.microsoft.com/en-us/azure/storage/blobs/anonymous-read-access-prevent"
+    },
+    {
+      "id": "AZ-DEP-003",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "tls_1_2_or_higher",
+      "message": "Azure Storage Accounts and Web Apps must require TLS 1.2 or higher (minimumTlsVersion / minTlsVersion).",
+      "remediation": "Set minimumTlsVersion = 'TLS1_2' on Storage Accounts and siteConfig.minTlsVersion = '1.2' on App Service.",
+      "source_url": "https://learn.microsoft.com/en-us/azure/storage/common/transport-layer-security-configure-minimum-version"
+    },
+    {
+      "id": "AZ-DEP-004",
+      "severity": "high",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "key_vault_rbac_enabled",
+      "message": "Azure Key Vault data-plane access must use Azure RBAC (enableRbacAuthorization = true).",
+      "remediation": "Set properties.enableRbacAuthorization = true on Microsoft.KeyVault/vaults.",
+      "source_url": "https://learn.microsoft.com/en-us/azure/key-vault/general/rbac-guide"
+    },
+    {
+      "id": "AZ-DEP-005",
+      "severity": "high",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "managed_identity_enabled",
+      "message": "Azure compute resources must configure SystemAssigned or UserAssigned Managed Identity.",
+      "remediation": "Add identity: { type: 'SystemAssigned' } (or UserAssigned) to deployed Web App / AKS resources.",
+      "source_url": "https://learn.microsoft.com/en-us/azure/aks/operator-best-practices-cluster-security"
+    },
+    {
+      "id": "AZ-DEP-006",
+      "severity": "medium",
+      "weight": 10,
+      "kind": "require_positive_number",
+      "field": "diagnostic_logs_retention_days",
+      "message": "Azure deployments must define positive diagnostic log retention days (> 0).",
+      "remediation": "Set diagnosticRetentionDays (or parameters.logRetentionDays.defaultValue) to a positive integer such as 30.",
+      "source_url": "https://learn.microsoft.com/en-us/azure/aks/operator-best-practices-cluster-security"
+    }
+  ]
+}

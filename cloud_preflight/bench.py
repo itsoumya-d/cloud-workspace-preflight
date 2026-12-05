@@ -5,8 +5,41 @@ from __future__ import annotations
 import json
 import time
 
+from .azure_deploy import audit_azure_deployment
 from .preflight import audit_workspace
 from .service_preflight import audit_dockerfile_service
+
+FLAWED_ARM_TEMPLATE = {
+    "resources": [
+        {
+            "type": "Microsoft.Storage/storageAccounts",
+            "properties": {"supportsHttpsTrafficOnly": False, "allowBlobPublicAccess": True, "minimumTlsVersion": "TLS1_0"},
+        },
+        {
+            "type": "Microsoft.Web/sites",
+            "identity": {"type": "None"},
+            "properties": {"httpsOnly": False, "siteConfig": {"minTlsVersion": "1.0"}},
+        },
+        {"type": "Microsoft.KeyVault/vaults", "properties": {"enableRbacAuthorization": False}},
+    ],
+    "diagnosticRetentionDays": 0,
+}
+
+HARDENED_ARM_TEMPLATE = {
+    "resources": [
+        {
+            "type": "Microsoft.Storage/storageAccounts",
+            "properties": {"supportsHttpsTrafficOnly": True, "allowBlobPublicAccess": False, "minimumTlsVersion": "TLS1_2"},
+        },
+        {
+            "type": "Microsoft.Web/sites",
+            "identity": {"type": "SystemAssigned"},
+            "properties": {"httpsOnly": True, "siteConfig": {"minTlsVersion": "1.2"}},
+        },
+        {"type": "Microsoft.KeyVault/vaults", "properties": {"enableRbacAuthorization": True}},
+    ],
+    "diagnosticRetentionDays": 30,
+}
 
 FLAWED_DOCKERFILE = "FROM python:latest\nCMD [\"uvicorn\", \"main:app\"]"
 HARDENED_DOCKERFILE = "FROM python:3.11-slim\nUSER appuser\nHEALTHCHECK CMD curl -f http://127.0.0.1:8000/health\nCMD [\"uvicorn\", \"main:app\"]"
@@ -78,5 +111,18 @@ def run_service_benchmark() -> dict[str, object]:
     }
 
 
+def run_azure_benchmark() -> dict[str, object]:
+    """Measure Azure ARM/Bicep deployment controls caught before vs. after preflight."""
+    flawed = audit_azure_deployment(FLAWED_ARM_TEMPLATE, target_name="flawed-arm")
+    hardened = audit_azure_deployment(HARDENED_ARM_TEMPLATE, target_name="hardened-arm")
+    return {
+        "before_azure_controls_caught": 0,
+        "after_azure_controls_caught": flawed.failed_count,
+        "total_azure_controls": flawed.evaluated_rules_count,
+        "flawed_azure_score": flawed.score,
+        "hardened_azure_score": hardened.score,
+    }
+
+
 if __name__ == "__main__":
-    print(json.dumps({**run_benchmark(), **run_service_benchmark()}, indent=2))
+    print(json.dumps({**run_benchmark(), **run_service_benchmark(), **run_azure_benchmark()}, indent=2))
