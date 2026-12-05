@@ -17,6 +17,14 @@
     "k8s": {
       "file": "packs/k8s/rules.json",
       "source_url": "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/"
+    },
+    "docker": {
+      "file": "packs/docker/rules.json",
+      "source_url": "https://docs.docker.com/develop/develop-images/dockerfile_best-practices/"
+    },
+    "privacy": {
+      "file": "packs/privacy/rules.json",
+      "source_url": "https://oag.ca.gov/privacy/ccpa"
     }
   }
 }

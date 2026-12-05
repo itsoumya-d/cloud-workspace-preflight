@@ -9,13 +9,16 @@ from .preflight import (
     load_rule_pack,
     load_workspace_spec,
 )
+from .service_preflight import audit_dockerfile_service, extract_docker_service_spec
 
 __all__ = [
     "PreflightConfigError",
     "PreflightFinding",
     "PreflightReport",
     "RulePack",
+    "audit_dockerfile_service",
     "audit_workspace",
+    "extract_docker_service_spec",
     "load_rule_pack",
     "load_workspace_spec",
 ]
