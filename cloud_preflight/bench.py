@@ -8,6 +8,30 @@ import time
 from .azure_deploy import audit_azure_deployment
 from .preflight import audit_workspace
 from .service_preflight import audit_dockerfile_service
+from .verify_repair import repair_and_verify
+
+BROKEN_MECHANICAL_REPORT = {
+    "target_name": "   ",
+    "packs_evaluated": ["k8s"],
+    "score": 140,
+    "passed": False,
+    "evaluated_rules_count": 99,
+    "passed_count": 0,
+    "failed_count": 1,
+    "critical_failures": 0,
+    "findings": [
+        {
+            "rule_id": "K8S-RES-001",
+            "pack": "k8s",
+            "severity": "HIGH ",
+            "passed": True,
+            "field": "cpu_limit_millicores",
+            "message": "Container CPU limits defined.",
+            "remediation": "Set cpu_limit_millicores > 0.",
+            "source_url": " https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/ ",
+        }
+    ],
+}
 
 FLAWED_ARM_TEMPLATE = {
     "resources": [
@@ -124,5 +148,41 @@ def run_azure_benchmark() -> dict[str, object]:
     }
 
 
+def run_verify_repair_benchmark() -> dict[str, object]:
+    """Measure before/after rubric score for mechanical repair and human escalation."""
+    repaired = repair_and_verify(BROKEN_MECHANICAL_REPORT)
+    policy_fail = {
+        "target_name": "prod-cluster",
+        "packs_evaluated": ["aws"],
+        "score": 40,
+        "max_score": 100,
+        "passed": False,
+        "evaluated_rules_count": 1,
+        "passed_count": 0,
+        "failed_count": 1,
+        "critical_failures": 1,
+        "findings": [
+            {
+                "rule_id": "AWS-IAM-001",
+                "pack": "aws",
+                "severity": "critical",
+                "passed": False,
+                "field": "iam_actions",
+                "message": "Wildcard IAM actions must not be used.",
+                "remediation": "Replace wildcard actions with least-privilege actions.",
+                "source_url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html",
+            }
+        ],
+    }
+    escalated = repair_and_verify(policy_fail)
+    return {
+        "before_verify_score": repaired["before_score"],
+        "after_repair_score": repaired["after_score"],
+        "rubric_threshold": repaired["threshold"],
+        "repair_rounds": repaired["rounds_executed"],
+        "non_mechanical_escalated": len(escalated["human_review_required"]),
+    }
+
+
 if __name__ == "__main__":
-    print(json.dumps({**run_benchmark(), **run_service_benchmark(), **run_azure_benchmark()}, indent=2))
+    print(json.dumps({**run_benchmark(), **run_service_benchmark(), **run_azure_benchmark(), **run_verify_repair_benchmark()}, indent=2))

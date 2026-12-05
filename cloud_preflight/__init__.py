@@ -11,6 +11,7 @@ from .preflight import (
 )
 from .azure_deploy import audit_azure_deployment, extract_arm_deployment_spec
 from .service_preflight import audit_dockerfile_service, extract_docker_service_spec
+from .verify_repair import load_rubric, repair_and_verify, verify_report
 
 __all__ = [
     "PreflightConfigError",
@@ -22,6 +23,9 @@ __all__ = [
     "audit_workspace",
     "extract_arm_deployment_spec",
     "extract_docker_service_spec",
+    "load_rubric",
     "load_rule_pack",
     "load_workspace_spec",
+    "repair_and_verify",
+    "verify_report",
 ]

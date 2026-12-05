@@ -1,0 +1,47 @@
+{
+  "version": "1.0.0",
+  "passing_score": 80,
+  "max_rounds": 3,
+  "checks": [
+    {
+      "id": "VR-01",
+      "name": "target_name_present",
+      "weight": 20,
+      "threshold": 1,
+      "mechanical": true,
+      "description": "Report includes a non-empty trimmed target_name identifier."
+    },
+    {
+      "id": "VR-02",
+      "name": "score_in_range",
+      "weight": 20,
+      "threshold": 100,
+      "mechanical": true,
+      "description": "Report score is within 0..100 and max_score equals 100."
+    },
+    {
+      "id": "VR-03",
+      "name": "counts_consistent",
+      "weight": 20,
+      "threshold": 1,
+      "mechanical": true,
+      "description": "evaluated_rules_count, passed_count, failed_count, and critical_failures match findings."
+    },
+    {
+      "id": "VR-04",
+      "name": "finding_metadata_valid",
+      "weight": 20,
+      "threshold": 1,
+      "mechanical": true,
+      "description": "Every finding has normalized lowercase severity and valid https:// source_url."
+    },
+    {
+      "id": "VR-05",
+      "name": "policy_critical_zero",
+      "weight": 20,
+      "threshold": 0,
+      "mechanical": false,
+      "description": "Zero unmitigated critical policy failures requiring human remediation."
+    }
+  ]
+}

@@ -10,6 +10,7 @@ from pathlib import Path
 from .azure_deploy import audit_azure_deployment
 from .preflight import PreflightConfigError, audit_workspace, load_workspace_spec
 from .service_preflight import audit_dockerfile_service
+from .verify_repair import repair_and_verify
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -34,8 +35,18 @@ def main(argv: list[str] | None = None) -> int:
     az_cmd.add_argument("--min-score", type=int, default=80, help="Minimum passing compliance score (0-100)")
     az_cmd.add_argument("--ledger", type=Path, default=None, help="Optional JSONL audit ledger path")
 
+    vr_cmd = sub.add_parser("verify-repair", help="Score a preflight report against rubric.json and run bounded mechanical repair")
+    vr_cmd.add_argument("report", type=Path, help="Path to preflight report JSON")
+    vr_cmd.add_argument("--rubric", type=Path, default=None, help="Optional rubric.json path")
+    vr_cmd.add_argument("--ledger", type=Path, default=None, help="Optional JSONL verify-repair ledger path")
+
     args = parser.parse_args(argv)
     try:
+        if args.command == "verify-repair":
+            raw_report = load_workspace_spec(args.report)
+            outcome = repair_and_verify(raw_report, rubric_path=args.rubric, ledger_path=args.ledger)
+            print(json.dumps(outcome, indent=2))
+            return 0 if outcome["passed"] else 2
         if args.command == "audit-service":
             if not args.dockerfile.is_file():
                 raise PreflightConfigError("DOCKERFILE_NOT_FOUND", f"Dockerfile not found: {args.dockerfile}")
