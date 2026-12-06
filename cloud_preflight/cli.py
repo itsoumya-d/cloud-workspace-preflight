@@ -7,6 +7,7 @@ import json
 import sys
 from pathlib import Path
 
+from .ai_platform import audit_ai_platform
 from .azure_deploy import audit_azure_deployment
 from .gitops_k8s import audit_gitops_infra
 from .preflight import PreflightConfigError, audit_workspace, load_workspace_spec
@@ -47,6 +48,12 @@ def main(argv: list[str] | None = None) -> int:
     gk_cmd.add_argument("--min-score", type=int, default=80, help="Minimum passing compliance score (0-100)")
     gk_cmd.add_argument("--ledger", type=Path, default=None, help="Optional JSONL audit ledger path")
 
+    ai_cmd = sub.add_parser("audit-ai-platform", help="Audit an AI gateway, model routing, and MCP runtime bundle against ai_platform")
+    ai_cmd.add_argument("bundle", type=Path, help="Path to AI platform bundle JSON")
+    ai_cmd.add_argument("--pack", action="append", dest="packs", default=None, help="Optional pack list (defaults to ai_platform)")
+    ai_cmd.add_argument("--min-score", type=int, default=80, help="Minimum passing compliance score (0-100)")
+    ai_cmd.add_argument("--ledger", type=Path, default=None, help="Optional JSONL audit ledger path")
+
     args = parser.parse_args(argv)
     try:
         if args.command == "verify-repair":
@@ -66,6 +73,9 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "audit-gitops":
             bundle = load_workspace_spec(args.bundle)
             report = audit_gitops_infra(bundle, target_name=args.bundle.name, packs=args.packs, min_score=args.min_score)
+        elif args.command == "audit-ai-platform":
+            bundle = load_workspace_spec(args.bundle)
+            report = audit_ai_platform(bundle, target_name=args.bundle.name, packs=args.packs, min_score=args.min_score)
         else:
             spec = load_workspace_spec(args.manifest)
             report = audit_workspace(
