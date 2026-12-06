@@ -8,6 +8,7 @@ import time
 from .ai_platform import audit_ai_platform
 from .azure_deploy import audit_azure_deployment
 from .capacity_preflight import audit_capacity
+from .dataform_warehouse import audit_warehouse_transform
 from .gitops_k8s import audit_gitops_infra
 from .preflight import audit_workspace
 from .service_preflight import audit_dockerfile_service
@@ -149,6 +150,27 @@ COMPLIANT_WORKSPACE = {
     "model_proxy_auth_required": True,
 }
 
+FLAWED_WAREHOUSE_BUNDLE = {
+    "models": [
+        {"name": "stg_shifts", "layer": "bronze"},
+        {"name": "mart_hours", "layer": "gold", "materialized": "incremental", "dependsOn": []},
+    ],
+    "semantic_definitions": [],
+    "orchestration": {"retries": 0, "maxStalenessHours": 48, "alertOnStale": False},
+    "governance": {"retentionDays": 0, "piiMasked": False},
+}
+
+HARDENED_WAREHOUSE_BUNDLE = {
+    "models": [
+        {"name": "raw_shifts", "layer": "bronze"},
+        {"name": "int_shifts", "layer": "silver", "materialized": "incremental", "uniqueKey": ["shift_id"], "partitionBy": "DATE(shift_start)", "dependsOn": ["raw_shifts"], "assertions": ["notNull:shift_id", "uniqueKey:shift_id"]},
+        {"name": "mart_payroll", "layer": "gold", "materialized": "incremental", "uniqueKey": ["account_id", "period_date"], "partitionBy": "period_date", "dependsOn": ["int_shifts"], "assertions": ["nonNull:account_id"]},
+    ],
+    "semantic_definitions": [{"metric": "scheduled_hours", "grain": "account_day", "owner": "data-eng"}],
+    "orchestration": {"retries": 2, "maxStalenessHours": 6, "alertOnStale": True},
+    "governance": {"retentionDays": 365, "piiMasked": True},
+}
+
 
 def run_benchmark() -> dict[str, object]:
     t0 = time.perf_counter()
@@ -276,5 +298,18 @@ def run_ai_platform_benchmark() -> dict[str, object]:
     }
 
 
+def run_warehouse_benchmark() -> dict[str, object]:
+    """Measure Dataform medallion, incremental idempotency, and freshness controls caught before vs. after."""
+    flawed = audit_warehouse_transform(FLAWED_WAREHOUSE_BUNDLE, target_name="flawed-dw")
+    hardened = audit_warehouse_transform(HARDENED_WAREHOUSE_BUNDLE, target_name="hardened-dw")
+    return {
+        "before_warehouse_controls_caught": 0,
+        "after_warehouse_controls_caught": flawed.failed_count,
+        "total_warehouse_controls": flawed.evaluated_rules_count,
+        "flawed_warehouse_score": flawed.score,
+        "hardened_warehouse_score": hardened.score,
+    }
+
+
 if __name__ == "__main__":
-    print(json.dumps({**run_benchmark(), **run_service_benchmark(), **run_azure_benchmark(), **run_verify_repair_benchmark(), **run_gitops_benchmark(), **run_capacity_benchmark(), **run_ai_platform_benchmark()}, indent=2))
+    print(json.dumps({**run_benchmark(), **run_service_benchmark(), **run_azure_benchmark(), **run_verify_repair_benchmark(), **run_gitops_benchmark(), **run_capacity_benchmark(), **run_ai_platform_benchmark(), **run_warehouse_benchmark()}, indent=2))
