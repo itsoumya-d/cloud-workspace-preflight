@@ -1,0 +1,66 @@
+{
+  "pack": "capacity",
+  "version": "1.0.0",
+  "rules": [
+    {
+      "id": "CAP-HPA-001",
+      "severity": "critical",
+      "weight": 25,
+      "kind": "require_true",
+      "field": "hpa_enabled",
+      "message": "Horizontal autoscaling must be enabled so capacity follows demand instead of fixed replica counts.",
+      "remediation": "Define a HorizontalPodAutoscaler for the workload (hpa_enabled = true) targeting the deployment.",
+      "source_url": "https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/"
+    },
+    {
+      "id": "CAP-MIN-002",
+      "severity": "high",
+      "weight": 10,
+      "kind": "require_positive_number",
+      "field": "min_replicas",
+      "message": "min_replicas must be > 0 so the workload never scales to zero available replicas.",
+      "remediation": "Set min_replicas to at least 1 (2 or more for production traffic).",
+      "source_url": "https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/"
+    },
+    {
+      "id": "CAP-HEAD-003",
+      "severity": "high",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "max_headroom_configured",
+      "message": "max_replicas must leave headroom of at least twice min_replicas so traffic peaks have somewhere to scale.",
+      "remediation": "Set max_replicas >= 2 * min_replicas (repo policy for peak headroom).",
+      "source_url": "https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/"
+    },
+    {
+      "id": "CAP-TARGET-004",
+      "severity": "medium",
+      "weight": 15,
+      "kind": "require_positive_number",
+      "field": "target_cpu_utilization_percent",
+      "message": "A positive target CPU utilization percent must be configured for the autoscaler to scale against.",
+      "remediation": "Set target_cpu_utilization_percent between 1 and 100 (for example 65).",
+      "source_url": "https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/"
+    },
+    {
+      "id": "CAP-STAB-005",
+      "severity": "medium",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "downscale_stabilization_configured",
+      "message": "Downscale stabilization must be configured (at least 60 seconds) so fluctuating metrics do not flap replica counts.",
+      "remediation": "Set downscale_stabilization_seconds >= 60 (the HPA default behavior uses a 300 second window).",
+      "source_url": "https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/"
+    },
+    {
+      "id": "CAP-READY-006",
+      "severity": "high",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "readiness_probe_configured",
+      "message": "A readiness probe must be configured so new pods only receive traffic once ready and autoscaling metrics stay meaningful.",
+      "remediation": "Set readiness_probe_configured = true with a readiness probe that passes only after warm-up.",
+      "source_url": "https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/"
+    }
+  ]
+}
