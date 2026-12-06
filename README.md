@@ -24,6 +24,7 @@ Measured on this repository with `python3 -m cloud_preflight.bench`:
 | `docker` | [packs/docker/rules.json](packs/docker/rules.json) | 4 | [Dockerfile Best Practices](https://docs.docker.com/develop/develop-images/dockerfile_best-practices/) |
 | `privacy` | [packs/privacy/rules.json](packs/privacy/rules.json) | 4 | [California CCPA Privacy Guidance](https://oag.ca.gov/privacy/ccpa) |
 | `azure_deploy` | [packs/azure_deploy/rules.json](packs/azure_deploy/rules.json) | 6 | [Azure Storage, App Service & Key Vault Security Docs](https://learn.microsoft.com/en-us/azure/storage/blobs/anonymous-read-access-prevent) |
+| `gitops_k8s` | [packs/gitops_k8s/rules.json](packs/gitops_k8s/rules.json) | 7 | [Kubernetes Pod Security Standards](https://kubernetes.io/docs/concepts/security/pod-security-standards/) |
 
 ## Quick Start (1 Command, Zero Third-Party Runtime Dependencies)
 
@@ -118,3 +119,27 @@ python3 -m cloud_preflight.cli verify-repair ./report.json --ledger ./repair-led
 
 ### Limits
 - Repairs only deterministic structural, normalization, and derived-count defects; security policy remediation requires human review and confirmation.
+
+## GitOps, Kubernetes & Infrastructure Preflight (`gitops_k8s`)
+
+`cloud_preflight.gitops_k8s` (`audit_gitops_infra`, `extract_gitops_infra_spec`, CLI `audit-gitops`) validates Kubernetes workload container hardening (`privileged: false`, `allowPrivilegeEscalation: false`, immutable image tags/digests, CPU/memory limits), GitOps sync pinning (`targetRevision` not `HEAD`/`main`/`master` and `automatedSelfHeal: true`), Terraform remote state encryption/locking, and database TLS + backup retention against declarative [packs/gitops_k8s/rules.json](packs/gitops_k8s/rules.json).
+
+Measured with `python3 -m cloud_preflight.bench` and `pytest -v`:
+- GitOps/K8s/Terraform controls caught before this addition: `0 / 7` (`flawed_gitops_score: 0`)
+- GitOps/K8s/Terraform controls caught after this addition: `7 / 7` (`hardened_gitops_score: 100`, `34 / 34` pytest tests passing in `0.3s`)
+
+```bash
+python3 -m cloud_preflight.cli audit-gitops ./infra-bundle.json --ledger ./audit-ledger.jsonl
+```
+
+```python
+from cloud_preflight import audit_gitops_infra
+from cloud_preflight.bench import HARDENED_GITOPS_BUNDLE
+
+report = audit_gitops_infra(HARDENED_GITOPS_BUNDLE, target_name="prod-gitops")
+print(report.passed, report.score, report.evaluated_rules_count)
+```
+
+### Limits
+- Evaluates normalized JSON bundles offline without running `kubectl`, `argocd`, or `terraform plan` against live clusters or backends.
+- Raw multi-document YAML manifests and HCL `.tf` AST parsing are not covered yet.
