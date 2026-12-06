@@ -33,6 +33,10 @@
     "gitops_k8s": {
       "file": "packs/gitops_k8s/rules.json",
       "source_url": "https://kubernetes.io/docs/concepts/security/pod-security-standards/"
+    },
+    "ai_platform": {
+      "file": "packs/ai_platform/rules.json",
+      "source_url": "https://genai.owasp.org/llm-top-10/"
     }
   }
 }
