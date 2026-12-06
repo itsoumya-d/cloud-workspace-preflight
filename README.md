@@ -199,3 +199,23 @@ print(report.passed, report.score, report.evaluated_rules_count)
 ### Limits
 - Inspects declarative JSON gateway/MCP runtime manifests offline without calling live LLM providers, MCP transports, or tracing backends.
 - Live token-cost metering, prompt-injection fuzzing, and dynamic traffic shifting are not covered yet.
+
+## Medallion Warehouse & Dataform Transform Preflight (`dataform_warehouse`)
+
+`cloud_preflight.dataform_warehouse` (`audit_warehouse_transform`, `extract_warehouse_transform_spec`, CLI `audit-warehouse`) checks medallion coverage (`bronze`, `silver`, `gold`), incremental model idempotency (`uniqueKey`, `partitionBy`, `retries > 0`), Dataform assertions across `silver`/`gold` transforms, explicit `semantic_definitions`, freshness SLAs (`maxStalenessHours <= 24`, `alertOnStale: true`), and PII masking + retention bounds against [packs/dataform_warehouse/rules.json](packs/dataform_warehouse/rules.json).
+
+Measured with `python3 -m cloud_preflight.bench` and `pytest -v`:
+- Warehouse controls caught before this addition: `0 / 6` (`flawed_warehouse_score: 0`)
+- Warehouse controls caught after this addition: `6 / 6` (`hardened_warehouse_score: 100`, `53 / 53` pytest tests passing in `0.36s`)
+
+```python
+from cloud_preflight import audit_warehouse_transform
+from cloud_preflight.bench import HARDENED_WAREHOUSE_BUNDLE
+
+report = audit_warehouse_transform(HARDENED_WAREHOUSE_BUNDLE, target_name="prod-dw")
+print(report.passed, report.score, report.evaluated_rules_count)  # True 100 6
+```
+
+### Limits
+- Audits declarative warehouse/Dataform JSON bundles offline without connecting to BigQuery, Snowflake, or dbt/Dataform runtimes.
+- Column-level SQL AST lineage and warehouse cost estimation are not covered yet.

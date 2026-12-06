@@ -1,0 +1,66 @@
+{
+  "pack": "dataform_warehouse",
+  "version": "1.0.0",
+  "rules": [
+    {
+      "id": "DW-MEDALLION-001",
+      "severity": "high",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "medallion_layers_complete",
+      "message": "Warehouse project must cover bronze, silver, and gold layers with explicit upstream dependencies for downstream models.",
+      "remediation": "Define bronze, silver, and gold models and non-empty dependsOn for silver/gold.",
+      "source_url": "https://cloud.google.com/dataform/docs/overview"
+    },
+    {
+      "id": "DW-INC-001",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "incremental_idempotent_ready",
+      "message": "Incremental models must configure uniqueKey, partitionBy, and orchestration retries > 0 for idempotent recovery.",
+      "remediation": "Set uniqueKey[], partitionBy on incremental models and orchestration.retries >= 1.",
+      "source_url": "https://cloud.google.com/dataform/docs/incremental-tables"
+    },
+    {
+      "id": "DW-ASSERT-001",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "assertions_cover_transforms",
+      "message": "Every silver and gold transform model must declare non-empty Dataform assertions.",
+      "remediation": "Add assertions[] (nonNull, uniqueKey, or rowConditions) on all silver and gold models.",
+      "source_url": "https://cloud.google.com/dataform/docs/assertions"
+    },
+    {
+      "id": "DW-SEMANTIC-001",
+      "severity": "medium",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "semantic_definitions_present",
+      "message": "Gold marts must pair with non-empty semantic_definitions naming metric, grain, and owner.",
+      "remediation": "Add semantic_definitions[] entries with non-empty metric, grain, and owner.",
+      "source_url": "https://cloud.google.com/bigquery/docs/partitioned-tables"
+    },
+    {
+      "id": "DW-FRESH-001",
+      "severity": "high",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "freshness_sla_monitored",
+      "message": "Warehouse orchestration must define positive maxStalenessHours (<= 24) and alertOnStale = true.",
+      "remediation": "Set orchestration.maxStalenessHours between 1 and 24 with alertOnStale = true.",
+      "source_url": "https://cloud.google.com/dataform/docs/schedule-executions"
+    },
+    {
+      "id": "DW-GDPR-001",
+      "severity": "critical",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "pii_and_retention_enforced",
+      "message": "Warehouse governance must declare positive retentionDays and mask/tag PII columns.",
+      "remediation": "Set governance.retentionDays > 0 and governance.piiMasked = true.",
+      "source_url": "https://cloud.google.com/bigquery/docs/column-level-security-intro"
+    }
+  ]
+}

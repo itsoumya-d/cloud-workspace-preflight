@@ -10,6 +10,7 @@ from pathlib import Path
 from .ai_platform import audit_ai_platform
 from .azure_deploy import audit_azure_deployment
 from .capacity_preflight import audit_capacity
+from .dataform_warehouse import audit_warehouse_transform
 from .gitops_k8s import audit_gitops_infra
 from .preflight import PreflightConfigError, audit_workspace, load_workspace_spec
 from .service_preflight import audit_dockerfile_service
@@ -61,6 +62,12 @@ def main(argv: list[str] | None = None) -> int:
     ai_cmd.add_argument("--min-score", type=int, default=80, help="Minimum passing compliance score (0-100)")
     ai_cmd.add_argument("--ledger", type=Path, default=None, help="Optional JSONL audit ledger path")
 
+    dw_cmd = sub.add_parser("audit-warehouse", help="Audit a Dataform medallion warehouse bundle against dataform_warehouse")
+    dw_cmd.add_argument("bundle", type=Path, help="Path to warehouse bundle JSON")
+    dw_cmd.add_argument("--pack", action="append", dest="packs", default=None, help="Optional pack list (defaults to dataform_warehouse)")
+    dw_cmd.add_argument("--min-score", type=int, default=80, help="Minimum passing compliance score (0-100)")
+    dw_cmd.add_argument("--ledger", type=Path, default=None, help="Optional JSONL audit ledger path")
+
     args = parser.parse_args(argv)
     try:
         if args.command == "verify-repair":
@@ -86,6 +93,9 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "audit-ai-platform":
             bundle = load_workspace_spec(args.bundle)
             report = audit_ai_platform(bundle, target_name=args.bundle.name, packs=args.packs, min_score=args.min_score)
+        elif args.command == "audit-warehouse":
+            bundle = load_workspace_spec(args.bundle)
+            report = audit_warehouse_transform(bundle, target_name=args.bundle.name, packs=args.packs, min_score=args.min_score)
         else:
             spec = load_workspace_spec(args.manifest)
             report = audit_workspace(
