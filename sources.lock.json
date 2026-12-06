@@ -37,6 +37,10 @@
     "capacity": {
       "file": "packs/capacity/rules.json",
       "source_url": "https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/"
+    },
+    "ai_platform": {
+      "file": "packs/ai_platform/rules.json",
+      "source_url": "https://genai.owasp.org/llm-top-10/"
     }
   }
 }

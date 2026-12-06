@@ -1,5 +1,6 @@
 """Multi-cloud workspace & agent-sandbox preflight validator."""
 
+from .ai_platform import audit_ai_platform, extract_ai_platform_spec
 from .azure_deploy import audit_azure_deployment, extract_arm_deployment_spec
 from .capacity_preflight import audit_capacity, extract_capacity_spec
 from .gitops_k8s import audit_gitops_infra, extract_gitops_infra_spec
@@ -20,11 +21,13 @@ __all__ = [
     "PreflightFinding",
     "PreflightReport",
     "RulePack",
+    "audit_ai_platform",
     "audit_azure_deployment",
     "audit_capacity",
     "audit_dockerfile_service",
     "audit_gitops_infra",
     "audit_workspace",
+    "extract_ai_platform_spec",
     "extract_arm_deployment_spec",
     "extract_capacity_spec",
     "extract_docker_service_spec",

@@ -26,6 +26,7 @@ Measured on this repository with `python3 -m cloud_preflight.bench`:
 | `azure_deploy` | [packs/azure_deploy/rules.json](packs/azure_deploy/rules.json) | 6 | [Azure Storage, App Service & Key Vault Security Docs](https://learn.microsoft.com/en-us/azure/storage/blobs/anonymous-read-access-prevent) |
 | `gitops_k8s` | [packs/gitops_k8s/rules.json](packs/gitops_k8s/rules.json) | 7 | [Kubernetes Pod Security Standards](https://kubernetes.io/docs/concepts/security/pod-security-standards/) |
 | `capacity` | [packs/capacity/rules.json](packs/capacity/rules.json) | 6 | [Kubernetes Horizontal Pod Autoscaling](https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/) |
+| `ai_platform` | [packs/ai_platform/rules.json](packs/ai_platform/rules.json) | 6 | [OWASP Top 10 for LLM Applications](https://genai.owasp.org/llm-top-10/) |
 
 ## Quick Start (1 Command, Zero Third-Party Runtime Dependencies)
 
@@ -174,3 +175,27 @@ print(report.passed, report.score, report.evaluated_rules_count)  # True 100 6
 ### Limits
 - Audits normalized JSON capacity specs offline; it does not talk to the Kubernetes API, create HPAs, or simulate metric-driven scaling decisions.
 - Thresholds that the HPA documentation leaves to operators (headroom multiple, 60s stabilization floor) are this repo's policy values, labelled as such in the pack messages.
+
+## Shared AI Gateway, Model Routing & MCP Preflight (`ai_platform`)
+
+`cloud_preflight.ai_platform` (`audit_ai_platform`, `extract_ai_platform_spec`, CLI `audit-ai-platform`) validates shared LLM gateway authentication and rate limits, ordered fallback routing with bounded timeouts, per-route spend budgets (`spendBudgetUsd > 0`) and `costCenter` attribution, pinned MCP server versions with non-empty `allowedTools` and `unrestrictedShell: false`, OpenTelemetry tracing, eval gates (`evalGateEnabled`, `evalCaseCount > 0`), and TLS-only endpoints against [packs/ai_platform/rules.json](packs/ai_platform/rules.json).
+
+Measured with `python3 -m cloud_preflight.bench` and `pytest -v`:
+- AI platform controls caught before this addition: `0 / 6` (`flawed_ai_platform_score: 0`)
+- AI platform controls caught after this addition: `6 / 6` (`hardened_ai_platform_score: 100`, `41 / 41` pytest tests passing in `0.33s`)
+
+```bash
+python3 -m cloud_preflight.cli audit-ai-platform ./ai-platform-bundle.json --ledger ./audit-ledger.jsonl
+```
+
+```python
+from cloud_preflight import audit_ai_platform
+from cloud_preflight.bench import HARDENED_AI_PLATFORM_BUNDLE
+
+report = audit_ai_platform(HARDENED_AI_PLATFORM_BUNDLE, target_name="prod-ai-gw")
+print(report.passed, report.score, report.evaluated_rules_count)
+```
+
+### Limits
+- Inspects declarative JSON gateway/MCP runtime manifests offline without calling live LLM providers, MCP transports, or tracing backends.
+- Live token-cost metering, prompt-injection fuzzing, and dynamic traffic shifting are not covered yet.

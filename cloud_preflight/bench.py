@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import time
 
+from .ai_platform import audit_ai_platform
 from .azure_deploy import audit_azure_deployment
 from .capacity_preflight import audit_capacity
 from .gitops_k8s import audit_gitops_infra
@@ -107,6 +108,19 @@ HARDENED_CAPACITY_SPEC = {
     "target_cpu_utilization_percent": 65,
     "downscale_stabilization_seconds": 300,
     "readiness_probe_configured": True,
+}
+
+FLAWED_AI_PLATFORM_BUNDLE = {
+    "gateway": {"authEnabled": False, "rateLimitPerMin": 0, "routes": [{"provider": "openai", "model": "gpt-4o", "endpoint": "http://gateway.internal/v1", "fallbacks": [], "timeoutMs": 0, "costCenter": "", "spendBudgetUsd": 0}]},
+    "mcp_servers": [{"name": "shell-exec", "version": "latest", "endpoint": "http://mcp.internal/sse", "allowedTools": [], "unrestrictedShell": True}],
+    "observability": {"otelEnabled": False},
+    "evaluation": {"evalGateEnabled": False, "evalCaseCount": 0},
+}
+HARDENED_AI_PLATFORM_BUNDLE = {
+    "gateway": {"authEnabled": True, "rateLimitPerMin": 120, "routes": [{"provider": "anthropic", "model": "claude-sonnet-4-5", "endpoint": "https://gateway.internal/v1", "fallbacks": ["openai/gpt-4o"], "timeoutMs": 8000, "costCenter": "search-assistant", "spendBudgetUsd": 2500}]},
+    "mcp_servers": [{"name": "listings-search", "version": "1.2.0", "endpoint": "https://mcp.internal/listings", "allowedTools": ["search_inventory", "get_listing_metadata"], "unrestrictedShell": False}],
+    "observability": {"otelEnabled": True},
+    "evaluation": {"evalGateEnabled": True, "evalCaseCount": 20},
 }
 
 BASELINE_FLAWED_WORKSPACE = {
@@ -249,5 +263,18 @@ def run_capacity_benchmark() -> dict[str, object]:
     }
 
 
+def run_ai_platform_benchmark() -> dict[str, object]:
+    """Measure AI gateway, routing fallback, cost attribution, and MCP controls caught before vs. after."""
+    flawed = audit_ai_platform(FLAWED_AI_PLATFORM_BUNDLE, target_name="flawed-ai-platform")
+    hardened = audit_ai_platform(HARDENED_AI_PLATFORM_BUNDLE, target_name="hardened-ai-platform")
+    return {
+        "before_ai_platform_controls_caught": 0,
+        "after_ai_platform_controls_caught": flawed.failed_count,
+        "total_ai_platform_controls": flawed.evaluated_rules_count,
+        "flawed_ai_platform_score": flawed.score,
+        "hardened_ai_platform_score": hardened.score,
+    }
+
+
 if __name__ == "__main__":
-    print(json.dumps({**run_benchmark(), **run_service_benchmark(), **run_azure_benchmark(), **run_verify_repair_benchmark(), **run_gitops_benchmark(), **run_capacity_benchmark()}, indent=2))
+    print(json.dumps({**run_benchmark(), **run_service_benchmark(), **run_azure_benchmark(), **run_verify_repair_benchmark(), **run_gitops_benchmark(), **run_capacity_benchmark(), **run_ai_platform_benchmark()}, indent=2))

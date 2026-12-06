@@ -1,0 +1,67 @@
+{
+  "pack": "ai_platform",
+  "version": "1.0.0",
+  "rules": [
+    {
+      "id": "AI-GW-001",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "gateway_auth_enforced",
+      "message": "Shared LLM gateway must require authentication and tenant rate limits on all routes.",
+      "remediation": "Set gateway.authEnabled = true and gateway.rateLimitPerMin > 0.",
+      "source_url": "https://genai.owasp.org/llm-top-10/"
+    },
+    {
+      "id": "AI-GW-002",
+      "severity": "high",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "fallback_routing_configured",
+      "message": "Every model route must configure ordered fallback targets and a positive timeoutMs.",
+      "remediation": "Set non-empty fallbacks[] and timeoutMs > 0 on every gateway route.",
+      "source_url": "https://docs.aws.amazon.com/bedrock/latest/userguide/security.html"
+    },
+    {
+      "id": "AI-COST-001",
+      "severity": "high",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "cost_attribution_enabled",
+      "message": "Every gateway route must tag costCenter and set spendBudgetUsd > 0.",
+      "remediation": "Add non-empty costCenter and positive spendBudgetUsd on each route.",
+      "source_url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/"
+    },
+    {
+      "id": "AI-MCP-001",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "mcp_tools_scoped",
+      "message": "MCP servers must pin immutable versions, declare non-empty allowedTools, and disable unrestrictedShell.",
+      "remediation": "Pin version (not latest), set allowedTools[], and keep unrestrictedShell = false.",
+      "source_url": "https://modelcontextprotocol.io/docs/concepts/tools"
+    },
+    {
+      "id": "AI-OBS-001",
+      "severity": "medium",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "eval_and_telemetry_enabled",
+      "message": "Shared AI runtime must emit OpenTelemetry traces and gate route promotions behind an eval suite.",
+      "remediation": "Set observability.otelEnabled = true and evaluation.evalGateEnabled = true with evalCaseCount > 0.",
+      "source_url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/"
+    },
+    {
+      "id": "AI-SEC-001",
+      "severity": "critical",
+      "weight": 15,
+      "kind": "forbid_substring",
+      "field": "endpoint_urls",
+      "forbidden": "http://",
+      "message": "Model provider and MCP server endpoints must use TLS (https://) instead of plain http://.",
+      "remediation": "Replace http:// endpoints with https:// endpoints across routes and MCP servers.",
+      "source_url": "https://genai.owasp.org/llm-top-10/"
+    }
+  ]
+}
