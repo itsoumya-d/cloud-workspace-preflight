@@ -9,6 +9,7 @@ from pathlib import Path
 
 from .ai_platform import audit_ai_platform
 from .azure_deploy import audit_azure_deployment
+from .capacity_preflight import audit_capacity
 from .gitops_k8s import audit_gitops_infra
 from .preflight import PreflightConfigError, audit_workspace, load_workspace_spec
 from .service_preflight import audit_dockerfile_service
@@ -42,6 +43,12 @@ def main(argv: list[str] | None = None) -> int:
     vr_cmd.add_argument("--rubric", type=Path, default=None, help="Optional rubric.json path")
     vr_cmd.add_argument("--ledger", type=Path, default=None, help="Optional JSONL verify-repair ledger path")
 
+    cap_cmd = sub.add_parser("audit-capacity", help="Audit a capacity/autoscaling JSON spec against capacity pack")
+    cap_cmd.add_argument("spec", type=Path, help="Path to capacity JSON spec")
+    cap_cmd.add_argument("--pack", action="append", dest="packs", default=None, help="Optional pack list (defaults to capacity)")
+    cap_cmd.add_argument("--min-score", type=int, default=80, help="Minimum passing compliance score (0-100)")
+    cap_cmd.add_argument("--ledger", type=Path, default=None, help="Optional JSONL audit ledger path")
+
     gk_cmd = sub.add_parser("audit-gitops", help="Audit a Kubernetes/GitOps/Terraform/DB JSON bundle against gitops_k8s")
     gk_cmd.add_argument("bundle", type=Path, help="Path to infrastructure bundle JSON")
     gk_cmd.add_argument("--pack", action="append", dest="packs", default=None, help="Optional pack list (defaults to gitops_k8s)")
@@ -70,6 +77,9 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "audit-azure":
             tpl = load_workspace_spec(args.template)
             report = audit_azure_deployment(tpl, target_name=args.template.name, packs=args.packs, min_score=args.min_score)
+        elif args.command == "audit-capacity":
+            capacity_spec = load_workspace_spec(args.spec)
+            report = audit_capacity(capacity_spec, target_name=args.spec.name, packs=args.packs, min_score=args.min_score)
         elif args.command == "audit-gitops":
             bundle = load_workspace_spec(args.bundle)
             report = audit_gitops_infra(bundle, target_name=args.bundle.name, packs=args.packs, min_score=args.min_score)

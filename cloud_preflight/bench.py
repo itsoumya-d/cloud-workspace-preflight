@@ -7,6 +7,7 @@ import time
 
 from .ai_platform import audit_ai_platform
 from .azure_deploy import audit_azure_deployment
+from .capacity_preflight import audit_capacity
 from .gitops_k8s import audit_gitops_infra
 from .preflight import audit_workspace
 from .service_preflight import audit_dockerfile_service
@@ -89,6 +90,24 @@ HARDENED_GITOPS_BUNDLE = {
     "gitops": {"targetRevision": "v1.4.2", "automatedSelfHeal": True},
     "terraform": {"backendEncrypted": True, "stateLockingEnabled": True},
     "database": {"tlsEnforced": True, "backupRetentionDays": 14},
+}
+
+FLAWED_CAPACITY_SPEC = {
+    "hpa_enabled": False,
+    "min_replicas": 0,
+    "max_replicas": 1,
+    "target_cpu_utilization_percent": 0,
+    "downscale_stabilization_seconds": 0,
+    "readiness_probe_configured": False,
+}
+
+HARDENED_CAPACITY_SPEC = {
+    "hpa_enabled": True,
+    "min_replicas": 3,
+    "max_replicas": 12,
+    "target_cpu_utilization_percent": 65,
+    "downscale_stabilization_seconds": 300,
+    "readiness_probe_configured": True,
 }
 
 FLAWED_AI_PLATFORM_BUNDLE = {
@@ -231,6 +250,19 @@ def run_gitops_benchmark() -> dict[str, object]:
     }
 
 
+def run_capacity_benchmark() -> dict[str, object]:
+    """Measure elastic-capacity controls caught before vs. after preflight."""
+    flawed = audit_capacity(FLAWED_CAPACITY_SPEC, target_name="flawed-capacity")
+    hardened = audit_capacity(HARDENED_CAPACITY_SPEC, target_name="hardened-capacity")
+    return {
+        "before_capacity_controls_caught": 0,
+        "after_capacity_controls_caught": flawed.failed_count,
+        "total_capacity_controls": flawed.evaluated_rules_count,
+        "flawed_capacity_score": flawed.score,
+        "hardened_capacity_score": hardened.score,
+    }
+
+
 def run_ai_platform_benchmark() -> dict[str, object]:
     """Measure AI gateway, routing fallback, cost attribution, and MCP controls caught before vs. after."""
     flawed = audit_ai_platform(FLAWED_AI_PLATFORM_BUNDLE, target_name="flawed-ai-platform")
@@ -245,4 +277,4 @@ def run_ai_platform_benchmark() -> dict[str, object]:
 
 
 if __name__ == "__main__":
-    print(json.dumps({**run_benchmark(), **run_service_benchmark(), **run_azure_benchmark(), **run_verify_repair_benchmark(), **run_gitops_benchmark(), **run_ai_platform_benchmark()}, indent=2))
+    print(json.dumps({**run_benchmark(), **run_service_benchmark(), **run_azure_benchmark(), **run_verify_repair_benchmark(), **run_gitops_benchmark(), **run_capacity_benchmark(), **run_ai_platform_benchmark()}, indent=2))

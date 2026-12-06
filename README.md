@@ -25,6 +25,7 @@ Measured on this repository with `python3 -m cloud_preflight.bench`:
 | `privacy` | [packs/privacy/rules.json](packs/privacy/rules.json) | 4 | [California CCPA Privacy Guidance](https://oag.ca.gov/privacy/ccpa) |
 | `azure_deploy` | [packs/azure_deploy/rules.json](packs/azure_deploy/rules.json) | 6 | [Azure Storage, App Service & Key Vault Security Docs](https://learn.microsoft.com/en-us/azure/storage/blobs/anonymous-read-access-prevent) |
 | `gitops_k8s` | [packs/gitops_k8s/rules.json](packs/gitops_k8s/rules.json) | 7 | [Kubernetes Pod Security Standards](https://kubernetes.io/docs/concepts/security/pod-security-standards/) |
+| `capacity` | [packs/capacity/rules.json](packs/capacity/rules.json) | 6 | [Kubernetes Horizontal Pod Autoscaling](https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/) |
 | `ai_platform` | [packs/ai_platform/rules.json](packs/ai_platform/rules.json) | 6 | [OWASP Top 10 for LLM Applications](https://genai.owasp.org/llm-top-10/) |
 
 ## Quick Start (1 Command, Zero Third-Party Runtime Dependencies)
@@ -144,6 +145,36 @@ print(report.passed, report.score, report.evaluated_rules_count)
 ### Limits
 - Evaluates normalized JSON bundles offline without running `kubectl`, `argocd`, or `terraform plan` against live clusters or backends.
 - Raw multi-document YAML manifests and HCL `.tf` AST parsing are not covered yet.
+
+## Elastic Capacity Preflight (`capacity`)
+
+`cloud_preflight.capacity_preflight` (`audit_capacity`, `extract_capacity_spec`, CLI `audit-capacity`) audits whether a workload can actually scale under a traffic peak: horizontal autoscaling enabled, a positive replica floor, at least twice that floor as headroom (`max_replicas >= 2 * min_replicas`, repo policy), a positive target CPU utilization, a downscale stabilization window of at least 60 seconds (the HPA behavior default is 300s; 60s is the documented custom example), and a readiness probe so new pods only take traffic once ready. Rules are declarative in [packs/capacity/rules.json](packs/capacity/rules.json), pinned to the official Kubernetes HPA documentation in `sources.lock.json`; the headroom/stabilization derivations live in `extract_capacity_spec` so the pack stays readable data.
+
+Measured with `python3 -m cloud_preflight.bench` and `pytest tests/test_capacity_preflight.py -v`:
+- Capacity controls caught before this addition: `0 / 6` (`flawed_capacity_score: 0`)
+- Capacity controls caught after this addition: `6 / 6` (`hardened_capacity_score: 100`, `6 / 6` tests passing)
+
+```bash
+python3 -m cloud_preflight.cli audit-capacity ./capacity.json --ledger ./audit-ledger.jsonl
+```
+
+```python
+from cloud_preflight import audit_capacity
+
+report = audit_capacity({
+    "hpa_enabled": True,
+    "min_replicas": 3,
+    "max_replicas": 12,
+    "target_cpu_utilization_percent": 65,
+    "downscale_stabilization_seconds": 300,
+    "readiness_probe_configured": True,
+})
+print(report.passed, report.score, report.evaluated_rules_count)  # True 100 6
+```
+
+### Limits
+- Audits normalized JSON capacity specs offline; it does not talk to the Kubernetes API, create HPAs, or simulate metric-driven scaling decisions.
+- Thresholds that the HPA documentation leaves to operators (headroom multiple, 60s stabilization floor) are this repo's policy values, labelled as such in the pack messages.
 
 ## Shared AI Gateway, Model Routing & MCP Preflight (`ai_platform`)
 
