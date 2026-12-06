@@ -10,6 +10,7 @@ from .preflight import (
     load_workspace_spec,
 )
 from .azure_deploy import audit_azure_deployment, extract_arm_deployment_spec
+from .gitops_k8s import audit_gitops_infra, extract_gitops_infra_spec
 from .service_preflight import audit_dockerfile_service, extract_docker_service_spec
 from .verify_repair import load_rubric, repair_and_verify, verify_report
 
@@ -20,9 +21,11 @@ __all__ = [
     "RulePack",
     "audit_azure_deployment",
     "audit_dockerfile_service",
+    "audit_gitops_infra",
     "audit_workspace",
     "extract_arm_deployment_spec",
     "extract_docker_service_spec",
+    "extract_gitops_infra_spec",
     "load_rubric",
     "load_rule_pack",
     "load_workspace_spec",

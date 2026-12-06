@@ -1,0 +1,76 @@
+{
+  "pack": "gitops_k8s",
+  "version": "1.0.0",
+  "rules": [
+    {
+      "id": "GITOPS-K8S-001",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "privileged_disabled",
+      "message": "Kubernetes workload containers must explicitly set securityContext.privileged = false.",
+      "remediation": "Set privileged = false on every workload container securityContext.",
+      "source_url": "https://kubernetes.io/docs/concepts/security/pod-security-standards/"
+    },
+    {
+      "id": "GITOPS-K8S-002",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "privilege_escalation_disabled",
+      "message": "Kubernetes workload containers must set securityContext.allowPrivilegeEscalation = false.",
+      "remediation": "Set allowPrivilegeEscalation = false on every container securityContext.",
+      "source_url": "https://kubernetes.io/docs/concepts/security/pod-security-standards/"
+    },
+    {
+      "id": "GITOPS-K8S-003",
+      "severity": "high",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "immutable_image_tags",
+      "message": "Container images must use explicit immutable tags or digests instead of :latest or untagged refs.",
+      "remediation": "Pin every container image to a semantic release tag or sha256 digest.",
+      "source_url": "https://kubernetes.io/docs/concepts/containers/images/"
+    },
+    {
+      "id": "GITOPS-K8S-004",
+      "severity": "high",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "resource_limits_defined",
+      "message": "Every workload container must declare both resources.limits.cpu and resources.limits.memory.",
+      "remediation": "Set explicit CPU and memory resource limits on every container.",
+      "source_url": "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/"
+    },
+    {
+      "id": "GITOPS-SYNC-005",
+      "severity": "high",
+      "weight": 10,
+      "kind": "require_true",
+      "field": "gitops_pinned_and_self_heal",
+      "message": "GitOps deployments must pin a release/SHA targetRevision (not HEAD/main/master) and enable automatedSelfHeal.",
+      "remediation": "Pin targetRevision to a release tag or commit SHA and set automatedSelfHeal = true.",
+      "source_url": "https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/"
+    },
+    {
+      "id": "GITOPS-TF-006",
+      "severity": "critical",
+      "weight": 10,
+      "kind": "require_true",
+      "field": "terraform_state_hardened",
+      "message": "Terraform remote state backend must enforce encryption at rest and state locking.",
+      "remediation": "Set terraform.backendEncrypted = true and terraform.stateLockingEnabled = true.",
+      "source_url": "https://developer.hashicorp.com/terraform/language/backend"
+    },
+    {
+      "id": "GITOPS-DB-007",
+      "severity": "high",
+      "weight": 10,
+      "kind": "require_positive_number",
+      "field": "db_tls_backup_retention_days",
+      "message": "Stateful database deployments must enforce TLS in transit and configure positive automated backup retention days.",
+      "remediation": "Set database.tlsEnforced = true and database.backupRetentionDays > 0.",
+      "source_url": "https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/"
+    }
+  ]
+}

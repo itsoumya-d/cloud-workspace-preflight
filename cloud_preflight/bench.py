@@ -6,6 +6,7 @@ import json
 import time
 
 from .azure_deploy import audit_azure_deployment
+from .gitops_k8s import audit_gitops_infra
 from .preflight import audit_workspace
 from .service_preflight import audit_dockerfile_service
 from .verify_repair import repair_and_verify
@@ -69,6 +70,25 @@ FLAWED_DOCKERFILE = "FROM python:latest\nCMD [\"uvicorn\", \"main:app\"]"
 HARDENED_DOCKERFILE = "FROM python:3.11-slim\nUSER appuser\nHEALTHCHECK CMD curl -f http://127.0.0.1:8000/health\nCMD [\"uvicorn\", \"main:app\"]"
 FLAWED_SERVICE_RUNTIME = {"cors_allow_origins": ["*"], "pii_redaction_enabled": False, "tls_in_transit_enforced": False, "data_retention_days": 0, "consent_opt_out_supported": False}
 HARDENED_SERVICE_RUNTIME = {"cors_allow_origins": ["https://app.example.com"], "pii_redaction_enabled": True, "tls_in_transit_enforced": True, "data_retention_days": 90, "consent_opt_out_supported": True}
+
+FLAWED_GITOPS_BUNDLE = {
+    "workload": {
+        "replicas": 1,
+        "containers": [{"name": "api", "image": "ghcr.io/example/api:latest", "securityContext": {"privileged": True, "allowPrivilegeEscalation": True}, "resources": {}}],
+    },
+    "gitops": {"targetRevision": "HEAD", "automatedSelfHeal": False},
+    "terraform": {"backendEncrypted": False, "stateLockingEnabled": False},
+    "database": {"tlsEnforced": False, "backupRetentionDays": 0},
+}
+HARDENED_GITOPS_BUNDLE = {
+    "workload": {
+        "replicas": 2,
+        "containers": [{"name": "api", "image": "ghcr.io/example/api:v1.4.2", "securityContext": {"privileged": False, "allowPrivilegeEscalation": False}, "resources": {"limits": {"cpu": "500m", "memory": "512Mi"}}}],
+    },
+    "gitops": {"targetRevision": "v1.4.2", "automatedSelfHeal": True},
+    "terraform": {"backendEncrypted": True, "stateLockingEnabled": True},
+    "database": {"tlsEnforced": True, "backupRetentionDays": 14},
+}
 
 BASELINE_FLAWED_WORKSPACE = {
     "iam_actions": ["s3:*", "ec2:*"],
@@ -184,5 +204,18 @@ def run_verify_repair_benchmark() -> dict[str, object]:
     }
 
 
+def run_gitops_benchmark() -> dict[str, object]:
+    """Measure Kubernetes, GitOps, Terraform state, and DB controls caught before vs. after preflight."""
+    flawed = audit_gitops_infra(FLAWED_GITOPS_BUNDLE, target_name="flawed-gitops")
+    hardened = audit_gitops_infra(HARDENED_GITOPS_BUNDLE, target_name="hardened-gitops")
+    return {
+        "before_gitops_controls_caught": 0,
+        "after_gitops_controls_caught": flawed.failed_count,
+        "total_gitops_controls": flawed.evaluated_rules_count,
+        "flawed_gitops_score": flawed.score,
+        "hardened_gitops_score": hardened.score,
+    }
+
+
 if __name__ == "__main__":
-    print(json.dumps({**run_benchmark(), **run_service_benchmark(), **run_azure_benchmark(), **run_verify_repair_benchmark()}, indent=2))
+    print(json.dumps({**run_benchmark(), **run_service_benchmark(), **run_azure_benchmark(), **run_verify_repair_benchmark(), **run_gitops_benchmark()}, indent=2))

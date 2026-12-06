@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from .azure_deploy import audit_azure_deployment
+from .gitops_k8s import audit_gitops_infra
 from .preflight import PreflightConfigError, audit_workspace, load_workspace_spec
 from .service_preflight import audit_dockerfile_service
 from .verify_repair import repair_and_verify
@@ -40,6 +41,12 @@ def main(argv: list[str] | None = None) -> int:
     vr_cmd.add_argument("--rubric", type=Path, default=None, help="Optional rubric.json path")
     vr_cmd.add_argument("--ledger", type=Path, default=None, help="Optional JSONL verify-repair ledger path")
 
+    gk_cmd = sub.add_parser("audit-gitops", help="Audit a Kubernetes/GitOps/Terraform/DB JSON bundle against gitops_k8s")
+    gk_cmd.add_argument("bundle", type=Path, help="Path to infrastructure bundle JSON")
+    gk_cmd.add_argument("--pack", action="append", dest="packs", default=None, help="Optional pack list (defaults to gitops_k8s)")
+    gk_cmd.add_argument("--min-score", type=int, default=80, help="Minimum passing compliance score (0-100)")
+    gk_cmd.add_argument("--ledger", type=Path, default=None, help="Optional JSONL audit ledger path")
+
     args = parser.parse_args(argv)
     try:
         if args.command == "verify-repair":
@@ -56,6 +63,9 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "audit-azure":
             tpl = load_workspace_spec(args.template)
             report = audit_azure_deployment(tpl, target_name=args.template.name, packs=args.packs, min_score=args.min_score)
+        elif args.command == "audit-gitops":
+            bundle = load_workspace_spec(args.bundle)
+            report = audit_gitops_infra(bundle, target_name=args.bundle.name, packs=args.packs, min_score=args.min_score)
         else:
             spec = load_workspace_spec(args.manifest)
             report = audit_workspace(

@@ -29,6 +29,10 @@
     "azure_deploy": {
       "file": "packs/azure_deploy/rules.json",
       "source_url": "https://learn.microsoft.com/en-us/azure/storage/blobs/anonymous-read-access-prevent"
+    },
+    "gitops_k8s": {
+      "file": "packs/gitops_k8s/rules.json",
+      "source_url": "https://kubernetes.io/docs/concepts/security/pod-security-standards/"
     }
   }
 }
