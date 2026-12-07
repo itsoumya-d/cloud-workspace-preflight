@@ -41,6 +41,10 @@
     "ai_platform": {
       "file": "packs/ai_platform/rules.json",
       "source_url": "https://genai.owasp.org/llm-top-10/"
+    },
+    "media_inference": {
+      "file": "packs/media_inference/rules.json",
+      "source_url": "https://docs.pytorch.org/docs/stable/notes/serialization.html"
     }
   }
 }

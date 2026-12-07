@@ -1,0 +1,67 @@
+{
+  "pack": "media_inference",
+  "version": "1.0.0",
+  "rules": [
+    {
+      "id": "MI-PIPE-001",
+      "severity": "high",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "pipeline_inputs_bounded",
+      "message": "Audio/video pipelines must enforce bounded sampleRateHz (16000-48000), maxDurationSec > 0, and maxBatchSize > 0.",
+      "remediation": "Set bounded sampleRateHz/fps, maxDurationSec > 0, and maxBatchSize > 0 on every pipeline stage.",
+      "source_url": "https://docs.aws.amazon.com/sagemaker/latest/dg/"
+    },
+    {
+      "id": "MI-MODEL-001",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "model_artifacts_pinned",
+      "message": "Serving pipelines must pin immutable model artifacts (not latest), supported ML runtime, and gpuMemoryMb > 0.",
+      "remediation": "Pin immutable digest/version, runtime framework, and positive gpuMemoryMb.",
+      "source_url": "https://docs.pytorch.org/docs/stable/notes/serialization.html"
+    },
+    {
+      "id": "MI-LAT-001",
+      "severity": "high",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "latency_budget_enforced",
+      "message": "Pipeline p95LatencyMs must stay within positive p95BudgetMs SLA under load.",
+      "remediation": "Define p95BudgetMs > 0 and keep p95LatencyMs <= p95BudgetMs.",
+      "source_url": "https://docs.aws.amazon.com/sagemaker/latest/dg/"
+    },
+    {
+      "id": "MI-BP-001",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "backpressure_queue_bounded",
+      "message": "Inference queues must declare bounded maxQueueDepth > 0, workerCount > 0, and shed/reject/backoff dropPolicy.",
+      "remediation": "Replace unbounded queues with maxQueueDepth > 0, workerCount > 0, and dropPolicy in {reject, shed, backoff}.",
+      "source_url": "https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/"
+    },
+    {
+      "id": "MI-EVAL-001",
+      "severity": "medium",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "quality_eval_gate_enabled",
+      "message": "Audio/video generation models must enable eval gates with named quality metrics and minEvalCases > 0.",
+      "remediation": "Enable evaluation.evalGateEnabled = true with metrics[] and minEvalCases > 0.",
+      "source_url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/"
+    },
+    {
+      "id": "MI-SEC-001",
+      "severity": "critical",
+      "weight": 15,
+      "kind": "forbid_substring",
+      "field": "endpoint_urls",
+      "forbidden": "http://",
+      "message": "Media synthesis serving endpoints must enforce TLS (https://) rather than plain http://.",
+      "remediation": "Use https:// endpoints across all media inference pipelines.",
+      "source_url": "https://genai.owasp.org/llm-top-10/"
+    }
+  ]
+}

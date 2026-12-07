@@ -10,6 +10,7 @@ from .azure_deploy import audit_azure_deployment
 from .capacity_preflight import audit_capacity
 from .dataform_warehouse import audit_warehouse_transform
 from .gitops_k8s import audit_gitops_infra
+from .media_inference import audit_media_inference
 from .preflight import audit_workspace
 from .service_preflight import audit_dockerfile_service
 from .verify_repair import repair_and_verify
@@ -122,6 +123,17 @@ HARDENED_AI_PLATFORM_BUNDLE = {
     "mcp_servers": [{"name": "listings-search", "version": "1.2.0", "endpoint": "https://mcp.internal/listings", "allowedTools": ["search_inventory", "get_listing_metadata"], "unrestrictedShell": False}],
     "observability": {"otelEnabled": True},
     "evaluation": {"evalGateEnabled": True, "evalCaseCount": 20},
+}
+
+FLAWED_MEDIA_INFERENCE_BUNDLE = {
+    "pipelines": [{"name": "tts-stream", "modality": "tts", "sampleRateHz": 8000, "maxDurationSec": 0, "maxBatchSize": 0, "framework": "pytorch", "digest": "latest", "gpuMemoryMb": 0, "p95BudgetMs": 150, "p95LatencyMs": 420, "endpoint": "http://tts.internal/v1"}],
+    "queue": {"maxQueueDepth": 0, "workerCount": 0, "dropPolicy": "unbounded"},
+    "evaluation": {"evalGateEnabled": False, "metrics": [], "minEvalCases": 0},
+}
+HARDENED_MEDIA_INFERENCE_BUNDLE = {
+    "pipelines": [{"name": "tts-stream", "modality": "tts", "sampleRateHz": 24000, "maxDurationSec": 45, "maxBatchSize": 8, "framework": "pytorch", "digest": "sha256:9f8e7d6c5b4a", "gpuMemoryMb": 8192, "p95BudgetMs": 180, "p95LatencyMs": 118, "endpoint": "https://tts.internal/v1"}],
+    "queue": {"maxQueueDepth": 64, "workerCount": 4, "dropPolicy": "shed"},
+    "evaluation": {"evalGateEnabled": True, "metrics": ["mos", "wer"], "minEvalCases": 50},
 }
 
 BASELINE_FLAWED_WORKSPACE = {
@@ -311,5 +323,26 @@ def run_warehouse_benchmark() -> dict[str, object]:
     }
 
 
+def run_media_inference_benchmark(iterations: int = 100) -> dict[str, object]:
+    """Measure TTS/avatar ML serving controls caught and p95 evaluation latency under batch load."""
+    flawed = audit_media_inference(FLAWED_MEDIA_INFERENCE_BUNDLE, target_name="flawed-media")
+    hardened = audit_media_inference(HARDENED_MEDIA_INFERENCE_BUNDLE, target_name="hardened-media")
+    latencies: list[float] = []
+    for _ in range(iterations):
+        t0 = time.perf_counter()
+        audit_media_inference(HARDENED_MEDIA_INFERENCE_BUNDLE, target_name="load-media")
+        latencies.append((time.perf_counter() - t0) * 1000.0)
+    latencies.sort()
+    p95_ms = round(latencies[max(0, int(0.95 * len(latencies)) - 1)], 3)
+    return {
+        "before_media_controls_caught": 0,
+        "after_media_controls_caught": flawed.failed_count,
+        "total_media_controls": flawed.evaluated_rules_count,
+        "flawed_media_score": flawed.score,
+        "hardened_media_score": hardened.score,
+        "media_p95_ms": p95_ms,
+    }
+
+
 if __name__ == "__main__":
-    print(json.dumps({**run_benchmark(), **run_service_benchmark(), **run_azure_benchmark(), **run_verify_repair_benchmark(), **run_gitops_benchmark(), **run_capacity_benchmark(), **run_ai_platform_benchmark(), **run_warehouse_benchmark()}, indent=2))
+    print(json.dumps({**run_benchmark(), **run_service_benchmark(), **run_azure_benchmark(), **run_verify_repair_benchmark(), **run_gitops_benchmark(), **run_capacity_benchmark(), **run_ai_platform_benchmark(), **run_warehouse_benchmark(), **run_media_inference_benchmark()}, indent=2))
