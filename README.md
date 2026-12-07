@@ -27,6 +27,7 @@ Measured on this repository with `python3 -m cloud_preflight.bench`:
 | `gitops_k8s` | [packs/gitops_k8s/rules.json](packs/gitops_k8s/rules.json) | 7 | [Kubernetes Pod Security Standards](https://kubernetes.io/docs/concepts/security/pod-security-standards/) |
 | `capacity` | [packs/capacity/rules.json](packs/capacity/rules.json) | 6 | [Kubernetes Horizontal Pod Autoscaling](https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/) |
 | `ai_platform` | [packs/ai_platform/rules.json](packs/ai_platform/rules.json) | 6 | [OWASP Top 10 for LLM Applications](https://genai.owasp.org/llm-top-10/) |
+| `media_inference` | [packs/media_inference/rules.json](packs/media_inference/rules.json) | 6 | [PyTorch Serialization & Model Serving Docs](https://docs.pytorch.org/docs/stable/notes/serialization.html) |
 
 ## Quick Start (1 Command, Zero Third-Party Runtime Dependencies)
 
@@ -219,3 +220,21 @@ print(report.passed, report.score, report.evaluated_rules_count)  # True 100 6
 ### Limits
 - Audits declarative warehouse/Dataform JSON bundles offline without connecting to BigQuery, Snowflake, or dbt/Dataform runtimes.
 - Column-level SQL AST lineage and warehouse cost estimation are not covered yet.
+
+## Media Synthesis & ML Serving Preflight (`media_inference`)
+
+`cloud_preflight.media_inference` (`audit_media_inference`, `extract_media_inference_spec`, CLI `audit-media-inference`) validates audio/video and TTS serving pipelines against bounded `sampleRateHz`/`fps` + batch/duration caps, pinned immutable model artifacts (`pytorch`/`onnx`/`safetensors`/`tensorrt`, never `latest`), `p95LatencyMs <= p95BudgetMs`, bounded backpressure queues (`maxQueueDepth > 0`, `workerCount > 0`, `shed`/`reject`/`backoff`), quality eval gates (`mos`, `wer`), and TLS endpoints via [packs/media_inference/rules.json](packs/media_inference/rules.json).
+
+Measured with `pytest -v` and `python3 -m cloud_preflight.bench`:
+- `pytest tests/test_media_inference.py -v`: `0/7` before implementation -> `7/7` passing after (`60/60` total suite in `0.40s`); `0/6 -> 6/6` serving controls caught (`media_p95_ms: 0.058 ms` across 100 load runs).
+
+```python
+from cloud_preflight import audit_media_inference
+from cloud_preflight.bench import HARDENED_MEDIA_INFERENCE_BUNDLE
+
+report = audit_media_inference(HARDENED_MEDIA_INFERENCE_BUNDLE, target_name="prod-media-gw")
+print(report.passed, report.score, report.evaluated_rules_count)  # True 100 6
+```
+
+### Limits
+- Evaluates normalized media inference serving manifests locally without executing GPU model inference, live audio/video generation, or TensorFlow SavedModel graphs.

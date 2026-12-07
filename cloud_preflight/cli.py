@@ -12,6 +12,7 @@ from .azure_deploy import audit_azure_deployment
 from .capacity_preflight import audit_capacity
 from .dataform_warehouse import audit_warehouse_transform
 from .gitops_k8s import audit_gitops_infra
+from .media_inference import audit_media_inference
 from .preflight import PreflightConfigError, audit_workspace, load_workspace_spec
 from .service_preflight import audit_dockerfile_service
 from .verify_repair import repair_and_verify
@@ -68,6 +69,12 @@ def main(argv: list[str] | None = None) -> int:
     dw_cmd.add_argument("--min-score", type=int, default=80, help="Minimum passing compliance score (0-100)")
     dw_cmd.add_argument("--ledger", type=Path, default=None, help="Optional JSONL audit ledger path")
 
+    mi_cmd = sub.add_parser("audit-media-inference", help="Audit a TTS/avatar ML serving bundle against media_inference")
+    mi_cmd.add_argument("bundle", type=Path, help="Path to media inference bundle JSON")
+    mi_cmd.add_argument("--pack", action="append", dest="packs", default=None, help="Optional pack list (defaults to media_inference)")
+    mi_cmd.add_argument("--min-score", type=int, default=80, help="Minimum passing compliance score (0-100)")
+    mi_cmd.add_argument("--ledger", type=Path, default=None, help="Optional JSONL audit ledger path")
+
     args = parser.parse_args(argv)
     try:
         if args.command == "verify-repair":
@@ -96,6 +103,9 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "audit-warehouse":
             bundle = load_workspace_spec(args.bundle)
             report = audit_warehouse_transform(bundle, target_name=args.bundle.name, packs=args.packs, min_score=args.min_score)
+        elif args.command == "audit-media-inference":
+            bundle = load_workspace_spec(args.bundle)
+            report = audit_media_inference(bundle, target_name=args.bundle.name, packs=args.packs, min_score=args.min_score)
         else:
             spec = load_workspace_spec(args.manifest)
             report = audit_workspace(
