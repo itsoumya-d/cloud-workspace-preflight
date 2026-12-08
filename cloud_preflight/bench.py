@@ -6,6 +6,7 @@ import json
 import time
 
 from .ai_platform import audit_ai_platform
+from .aws_landing_zone import audit_aws_landing_zone
 from .azure_deploy import audit_azure_deployment
 from .capacity_preflight import audit_capacity
 from .dataform_warehouse import audit_warehouse_transform
@@ -183,6 +184,24 @@ HARDENED_WAREHOUSE_BUNDLE = {
     "governance": {"retentionDays": 365, "piiMasked": True},
 }
 
+FLAWED_AWS_LANDING_ZONE_BUNDLE = {
+    "organizations": {"organizationalUnits": ["shared"], "scpEnforced": False, "denyRootUser": False, "regionDenyEnabled": False},
+    "audit": {"logArchiveAccountId": "", "kmsEncrypted": False, "multiRegionTrail": False},
+    "identity": {"ssoEnabled": False, "staticIamKeysAllowed": True, "oidcFederationOnly": False},
+    "iac": {"tool": "terraform", "moduleSourcePinned": False, "planApprovalRequired": False, "remoteStateEncrypted": False},
+    "resilience": {"multiAzEnabled": False, "automatedBackupEnabled": False, "rtoMinutes": 0, "rpoMinutes": 0},
+    "sre": {"sloAvailabilityTarget": 95.0, "errorBudgetAlertEnabled": False, "doraMetricsTracked": ["mttr"], "maxChangeFailureRatePct": 35.0},
+}
+
+HARDENED_AWS_LANDING_ZONE_BUNDLE = {
+    "organizations": {"organizationalUnits": ["security", "workloads"], "scpEnforced": True, "denyRootUser": True, "regionDenyEnabled": True},
+    "audit": {"logArchiveAccountId": "111122223333", "kmsEncrypted": True, "multiRegionTrail": True},
+    "identity": {"ssoEnabled": True, "staticIamKeysAllowed": False, "oidcFederationOnly": True},
+    "iac": {"tool": "terraform", "moduleSourcePinned": True, "planApprovalRequired": True, "remoteStateEncrypted": True},
+    "resilience": {"multiAzEnabled": True, "automatedBackupEnabled": True, "rtoMinutes": 30, "rpoMinutes": 15},
+    "sre": {"sloAvailabilityTarget": 99.9, "errorBudgetAlertEnabled": True, "doraMetricsTracked": ["deployment_frequency", "lead_time", "change_failure_rate", "mttr"], "maxChangeFailureRatePct": 5.0},
+}
+
 
 def run_benchmark() -> dict[str, object]:
     t0 = time.perf_counter()
@@ -344,5 +363,21 @@ def run_media_inference_benchmark(iterations: int = 100) -> dict[str, object]:
     }
 
 
+def run_aws_landing_zone_benchmark() -> dict[str, object]:
+    """Measure AWS landing zone, Well-Architected, and SRE/DORA controls caught before vs. after preflight."""
+    t0 = time.perf_counter()
+    flawed = audit_aws_landing_zone(FLAWED_AWS_LANDING_ZONE_BUNDLE, target_name="flawed-aws-lz")
+    hardened = audit_aws_landing_zone(HARDENED_AWS_LANDING_ZONE_BUNDLE, target_name="hardened-aws-lz")
+    elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 3)
+    return {
+        "before_aws_lz_controls_caught": 0,
+        "after_aws_lz_controls_caught": flawed.failed_count,
+        "total_aws_lz_controls": flawed.evaluated_rules_count,
+        "flawed_aws_lz_score": flawed.score,
+        "hardened_aws_lz_score": hardened.score,
+        "aws_lz_elapsed_ms": elapsed_ms,
+    }
+
+
 if __name__ == "__main__":
-    print(json.dumps({**run_benchmark(), **run_service_benchmark(), **run_azure_benchmark(), **run_verify_repair_benchmark(), **run_gitops_benchmark(), **run_capacity_benchmark(), **run_ai_platform_benchmark(), **run_warehouse_benchmark(), **run_media_inference_benchmark()}, indent=2))
+    print(json.dumps({**run_benchmark(), **run_service_benchmark(), **run_azure_benchmark(), **run_verify_repair_benchmark(), **run_gitops_benchmark(), **run_capacity_benchmark(), **run_ai_platform_benchmark(), **run_warehouse_benchmark(), **run_media_inference_benchmark(), **run_aws_landing_zone_benchmark()}, indent=2))

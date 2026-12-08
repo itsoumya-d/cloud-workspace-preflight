@@ -45,6 +45,10 @@
     "media_inference": {
       "file": "packs/media_inference/rules.json",
       "source_url": "https://docs.pytorch.org/docs/stable/notes/serialization.html"
+    },
+    "aws_landing_zone": {
+      "file": "packs/aws_landing_zone/rules.json",
+      "source_url": "https://docs.aws.amazon.com/controltower/latest/userguide/controls.html"
     }
   }
 }

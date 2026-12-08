@@ -1,6 +1,7 @@
 """Multi-cloud workspace & agent-sandbox preflight validator."""
 
 from .ai_platform import audit_ai_platform, extract_ai_platform_spec
+from .aws_landing_zone import audit_aws_landing_zone, extract_aws_landing_zone_spec
 from .azure_deploy import audit_azure_deployment, extract_arm_deployment_spec
 from .capacity_preflight import audit_capacity, extract_capacity_spec
 from .dataform_warehouse import audit_warehouse_transform, extract_warehouse_transform_spec
@@ -24,6 +25,7 @@ __all__ = [
     "PreflightReport",
     "RulePack",
     "audit_ai_platform",
+    "audit_aws_landing_zone",
     "audit_azure_deployment",
     "audit_capacity",
     "audit_dockerfile_service",
@@ -32,6 +34,7 @@ __all__ = [
     "audit_warehouse_transform",
     "audit_workspace",
     "extract_ai_platform_spec",
+    "extract_aws_landing_zone_spec",
     "extract_arm_deployment_spec",
     "extract_capacity_spec",
     "extract_docker_service_spec",

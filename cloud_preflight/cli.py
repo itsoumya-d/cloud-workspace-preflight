@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from .ai_platform import audit_ai_platform
+from .aws_landing_zone import audit_aws_landing_zone
 from .azure_deploy import audit_azure_deployment
 from .capacity_preflight import audit_capacity
 from .dataform_warehouse import audit_warehouse_transform
@@ -93,6 +94,12 @@ def main(argv: list[str] | None = None) -> int:
     mi_cmd.add_argument("--min-score", type=int, default=80, help="Minimum passing compliance score (0-100)")
     mi_cmd.add_argument("--ledger", type=Path, default=None, help="Optional JSONL audit ledger path")
 
+    lz_cmd = sub.add_parser("audit-aws-landing-zone", help="Audit a multi-account AWS landing zone and SRE bundle against aws_landing_zone")
+    lz_cmd.add_argument("bundle", type=Path, help="Path to AWS landing zone bundle JSON")
+    lz_cmd.add_argument("--pack", action="append", dest="packs", default=None, help="Optional pack list (defaults to aws_landing_zone)")
+    lz_cmd.add_argument("--min-score", type=int, default=80, help="Minimum passing compliance score (0-100)")
+    lz_cmd.add_argument("--ledger", type=Path, default=None, help="Optional JSONL audit ledger path")
+
     args = parser.parse_args(argv)
     try:
         if args.command == "list-packs":
@@ -127,6 +134,9 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "audit-media-inference":
             bundle = load_workspace_spec(args.bundle)
             report = audit_media_inference(bundle, target_name=args.bundle.name, packs=args.packs, min_score=args.min_score)
+        elif args.command == "audit-aws-landing-zone":
+            bundle = load_workspace_spec(args.bundle)
+            report = audit_aws_landing_zone(bundle, target_name=args.bundle.name, packs=args.packs, min_score=args.min_score)
         else:
             spec = load_workspace_spec(args.manifest)
             report = audit_workspace(
