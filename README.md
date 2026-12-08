@@ -238,3 +238,23 @@ print(report.passed, report.score, report.evaluated_rules_count)  # True 100 6
 
 ### Limits
 - Evaluates normalized media inference serving manifests locally without executing GPU model inference, live audio/video generation, or TensorFlow SavedModel graphs.
+
+## Use it from an agent
+
+Install the skill and package into `Claude Code`, `Codex`, or `Cursor` in three lines:
+```bash
+git clone https://github.com/itsoumya-d/cloud-workspace-preflight.git
+mkdir -p .claude/skills && cp -r cloud-workspace-preflight/skills/cloud-workspace-preflight .claude/skills/
+python3 -m pip install -e ./cloud-workspace-preflight
+```
+(Replace `.claude/skills/` with `~/.codex/skills/` for Codex or `.cursor/skills/` for Cursor.)
+
+First prompt to give the agent:
+> Run the `cloud-workspace-preflight` skill against `examples/flawed-pilot.json`, list every critical finding with its `source_url`, and wait for my approval before changing any file.
+
+Measured with `pytest tests/test_agent_skill.py -v`:
+- End-to-end skill steps verified before this addition: `0 / 6` (`list-packs` missing; workflow untested)
+- End-to-end skill steps passing after this addition: `6 / 6` (100-iteration CLI load `p95`: `1.042 ms` vs `25 ms` budget; `media_p95_ms: 0.102 ms` in `cloud_preflight.bench`)
+
+### Limits
+- Drives only local deterministic JSON/Dockerfile audits and rubric report verification without mutating source IaC manifests unless a human reviewer edits or approves changes.

@@ -13,14 +13,32 @@ from .capacity_preflight import audit_capacity
 from .dataform_warehouse import audit_warehouse_transform
 from .gitops_k8s import audit_gitops_infra
 from .media_inference import audit_media_inference
-from .preflight import PreflightConfigError, audit_workspace, load_workspace_spec
+from .preflight import DEFAULT_PACKS_DIR, PreflightConfigError, audit_workspace, load_rule_pack, load_workspace_spec
 from .service_preflight import audit_dockerfile_service
 from .verify_repair import repair_and_verify
+
+
+def _list_rule_packs(packs_dir: Path) -> dict[str, object]:
+    """Return sorted pack metadata from packs_dir without mutating state."""
+    if not packs_dir.is_dir():
+        raise PreflightConfigError("PACKS_DIR_NOT_FOUND", f"Packs directory not found: {packs_dir}")
+    entries: list[dict[str, object]] = []
+    for pack_dir in sorted(p for p in packs_dir.iterdir() if p.is_dir()):
+        loaded = load_rule_pack(pack_dir.name, packs_dir=packs_dir)
+        entries.append({
+            "pack": loaded.pack,
+            "version": loaded.version,
+            "rules_count": len(loaded.rules),
+            "source_urls": sorted({r.source_url for r in loaded.rules}),
+        })
+    return {"packs_count": len(entries), "packs": entries}
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="cloud-workspace-preflight")
     sub = parser.add_subparsers(dest="command", required=True)
+    lp_cmd = sub.add_parser("list-packs", help="List available rule packs and official source pins")
+    lp_cmd.add_argument("--packs-dir", type=Path, default=DEFAULT_PACKS_DIR, help="Directory containing pack subdirectories")
     audit_cmd = sub.add_parser("audit", help="Audit a workspace JSON manifest against rule packs")
     audit_cmd.add_argument("manifest", type=Path, help="Path to workspace manifest JSON")
     audit_cmd.add_argument("--pack", action="append", dest="packs", required=True, help="Rule pack name (aws, gcp, azure, k8s, docker, privacy, azure_deploy)")
@@ -77,6 +95,9 @@ def main(argv: list[str] | None = None) -> int:
 
     args = parser.parse_args(argv)
     try:
+        if args.command == "list-packs":
+            print(json.dumps(_list_rule_packs(args.packs_dir), indent=2))
+            return 0
         if args.command == "verify-repair":
             raw_report = load_workspace_spec(args.report)
             outcome = repair_and_verify(raw_report, rubric_path=args.rubric, ledger_path=args.ledger)
