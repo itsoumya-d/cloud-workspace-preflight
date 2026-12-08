@@ -1,0 +1,66 @@
+{
+  "pack": "aws_landing_zone",
+  "version": "1.0.0",
+  "rules": [
+    {
+      "id": "AWS-LZ-001",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "organizations_scp_enforced",
+      "message": "Multi-account AWS Organizations landing zone must enforce Control Tower SCP guardrails, root-user denial, region restrictions, and >= 2 separated OUs.",
+      "remediation": "Enable Control Tower SCP guardrails, deny root account usage, enforce region allowlists, and separate security/log/workload OUs.",
+      "source_url": "https://docs.aws.amazon.com/controltower/latest/userguide/controls.html"
+    },
+    {
+      "id": "AWS-LZ-002",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "cloudtrail_org_audit_encrypted",
+      "message": "Organization-wide multi-region CloudTrail and AWS Config logs must ship KMS-encrypted to a dedicated log-archive account.",
+      "remediation": "Configure an organization CloudTrail writing KMS-encrypted logs to the dedicated Log Archive account.",
+      "source_url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/creating-trail-organization.html"
+    },
+    {
+      "id": "AWS-LZ-003",
+      "severity": "high",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "iam_identity_center_oidc_hardened",
+      "message": "Workforce access and CI/CD pipelines must use AWS IAM Identity Center SSO and short-lived OIDC federation instead of static IAM access keys.",
+      "remediation": "Enable IAM Identity Center SSO, forbid static IAM user keys, and enforce OIDC role federation in CI/CD.",
+      "source_url": "https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html"
+    },
+    {
+      "id": "AWS-LZ-004",
+      "severity": "high",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "iac_terraform_drift_guard_enabled",
+      "message": "Landing-zone IaC deployments must pin module versions, encrypt remote state, and require plan approval before apply.",
+      "remediation": "Pin Terraform/CDK/CloudFormation module sources, encrypt remote state, and require CI plan approval.",
+      "source_url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html"
+    },
+    {
+      "id": "AWS-LZ-005",
+      "severity": "high",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "well_architected_resilience_verified",
+      "message": "Workloads must enforce Multi-AZ deployment, automated backups, and RPO <= RTO recovery targets (> 0 minutes).",
+      "remediation": "Enable Multi-AZ redundancy, automated backups, and validate RPO <= RTO recovery objectives.",
+      "source_url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html"
+    },
+    {
+      "id": "AWS-LZ-006",
+      "severity": "medium",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "sre_dora_slo_guardrails_active",
+      "message": "SRE platform must enforce >= 99.0% availability SLO with error-budget alerts and all 4 DORA metrics capped at <= 15.0% change failure rate.",
+      "remediation": "Configure availability SLO >= 99.0%, error-budget alerting, all 4 DORA metrics, and maxChangeFailureRatePct <= 15.0.",
+      "source_url": "https://docs.aws.amazon.com/wellarchitected/latest/operational-excellence-pillar/welcome.html"
+    }
+  ]
+}

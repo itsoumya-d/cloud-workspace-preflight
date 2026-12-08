@@ -28,6 +28,7 @@ Measured on this repository with `python3 -m cloud_preflight.bench`:
 | `capacity` | [packs/capacity/rules.json](packs/capacity/rules.json) | 6 | [Kubernetes Horizontal Pod Autoscaling](https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/) |
 | `ai_platform` | [packs/ai_platform/rules.json](packs/ai_platform/rules.json) | 6 | [OWASP Top 10 for LLM Applications](https://genai.owasp.org/llm-top-10/) |
 | `media_inference` | [packs/media_inference/rules.json](packs/media_inference/rules.json) | 6 | [PyTorch Serialization & Model Serving Docs](https://docs.pytorch.org/docs/stable/notes/serialization.html) |
+| `aws_landing_zone` | [packs/aws_landing_zone/rules.json](packs/aws_landing_zone/rules.json) | 6 | [AWS Control Tower Controls & Well-Architected](https://docs.aws.amazon.com/controltower/latest/userguide/controls.html) |
 
 ## Quick Start (1 Command, Zero Third-Party Runtime Dependencies)
 
@@ -258,3 +259,27 @@ Measured with `pytest tests/test_agent_skill.py -v`:
 
 ### Limits
 - Drives only local deterministic JSON/Dockerfile audits and rubric report verification without mutating source IaC manifests unless a human reviewer edits or approves changes.
+
+## AWS Landing Zone & SRE Guardrails Preflight (`aws_landing_zone`)
+
+`cloud_preflight.aws_landing_zone` (`audit_aws_landing_zone`, `extract_aws_landing_zone_spec`, CLI `audit-aws-landing-zone`) validates multi-account AWS Organizations / Control Tower SCP guardrails (`denyRootUser`, `regionDenyEnabled`, `>= 2` OUs), organization-wide KMS-encrypted CloudTrail logging to a dedicated Log Archive account, IAM Identity Center SSO + OIDC federation without static IAM keys, pinned encrypted Terraform/CDK/CloudFormation modules with plan approval, Multi-AZ resilience (`rpoMinutes <= rtoMinutes`), and SRE/DORA SLO guardrails (`sloAvailabilityTarget >= 99.0`, all 4 DORA metrics tracked, `maxChangeFailureRatePct <= 15.0`) against [packs/aws_landing_zone/rules.json](packs/aws_landing_zone/rules.json).
+
+Measured with `python3 -m cloud_preflight.bench` and `pytest -v`:
+- Commands from clean clone to audit result: `1` (`python3 -m cloud_preflight.cli audit-aws-landing-zone ./aws-lz-bundle.json`)
+- Landing-zone / SRE controls caught before -> after: `0 / 6 -> 6 / 6` (`flawed_aws_lz_score: 0`, `hardened_aws_lz_score: 100`, `aws_lz_elapsed_ms: 0.129 ms`, `73 / 73` pytest tests passing in `0.55s`)
+
+```bash
+python3 -m cloud_preflight.cli audit-aws-landing-zone ./aws-lz-bundle.json --ledger ./lz-ledger.jsonl
+```
+
+```python
+from cloud_preflight import audit_aws_landing_zone
+from cloud_preflight.bench import HARDENED_AWS_LANDING_ZONE_BUNDLE
+
+report = audit_aws_landing_zone(HARDENED_AWS_LANDING_ZONE_BUNDLE, target_name="prod-aws-lz")
+print(report.passed, report.score, report.evaluated_rules_count)  # True 100 6
+```
+
+### Limits
+- Evaluates declarative JSON landing-zone and SRE configuration bundles offline without calling AWS Organizations, Control Tower APIs, or live DORA telemetry stores.
+- Terraform HCL AST parsing across nested account-factory modules is not covered yet.
