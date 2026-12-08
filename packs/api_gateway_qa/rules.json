@@ -1,0 +1,67 @@
+{
+  "pack": "api_gateway_qa",
+  "version": "1.0.0",
+  "rules": [
+    {
+      "id": "APIQA-AUTH-001",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "auth_and_waf_enforced",
+      "message": "Every API Gateway route must enforce jwt/iam/cognito/mtls authType behind AWS WAF.",
+      "remediation": "Set wafEnabled=true and assign authType in {jwt, iam, cognito, mtls} on every route.",
+      "source_url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-control-access-to-api.html"
+    },
+    {
+      "id": "APIQA-ERR-001",
+      "severity": "high",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "error_contract_verified",
+      "message": "API error-handling QA must verify 400, 401/403, 429, and 500 error responses without leaking stack traces.",
+      "remediation": "Cover 400, 401/403, 429, and 500 error codes with leakStackTrace=false.",
+      "source_url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/handle-errors-in-lambda-integration.html"
+    },
+    {
+      "id": "APIQA-THROT-001",
+      "severity": "high",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "throttling_and_timeout_bounded",
+      "message": "Routes must configure rateLimitRps > 0, burstLimit >= rateLimitRps, and timeoutMs within 1..29000 ms.",
+      "remediation": "Set rateLimitRps > 0, burstLimit >= rateLimitRps, and 1 <= timeoutMs <= 29000.",
+      "source_url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-request-throttling.html"
+    },
+    {
+      "id": "APIQA-XRAY-001",
+      "severity": "medium",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "xray_tracing_and_alarms_enabled",
+      "message": "AWS X-Ray tracing, bounded sampleRate (0..1], and CloudWatch alarms must be enabled for latency/error QA.",
+      "remediation": "Enable xrayTracingEnabled=true, cloudwatchAlarmsEnabled=true, and 0 < sampleRate <= 1.0.",
+      "source_url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-using-xray.html"
+    },
+    {
+      "id": "APIQA-COV-001",
+      "severity": "medium",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "regression_cases_covered",
+      "message": "Automated API regression suites must cover >=5 functional, >=3 edge, and >=3 security cases in CI.",
+      "remediation": "Set ciGateEnabled=true with functionalCases >= 5, edgeCases >= 3, and securityCases >= 3.",
+      "source_url": "https://owasp.org/API-Security/"
+    },
+    {
+      "id": "APIQA-SEC-001",
+      "severity": "critical",
+      "weight": 15,
+      "kind": "forbid_substring",
+      "field": "endpoint_urls",
+      "forbidden": "http://",
+      "message": "Enterprise API Gateway custom domains and test targets must enforce https:// rather than plain http://.",
+      "remediation": "Replace plain http:// route targets with TLS 1.2+ https:// endpoints.",
+      "source_url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-custom-domain-tls-version.html"
+    }
+  ]
+}
