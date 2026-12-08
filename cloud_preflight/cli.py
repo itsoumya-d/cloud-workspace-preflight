@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from .ai_platform import audit_ai_platform
+from .api_gateway_qa import audit_api_gateway_qa
 from .aws_landing_zone import audit_aws_landing_zone
 from .azure_deploy import audit_azure_deployment
 from .capacity_preflight import audit_capacity
@@ -100,6 +101,12 @@ def main(argv: list[str] | None = None) -> int:
     lz_cmd.add_argument("--min-score", type=int, default=80, help="Minimum passing compliance score (0-100)")
     lz_cmd.add_argument("--ledger", type=Path, default=None, help="Optional JSONL audit ledger path")
 
+    aq_cmd = sub.add_parser("audit-api-qa", help="Audit an AWS API Gateway QA & X-Ray bundle against api_gateway_qa")
+    aq_cmd.add_argument("bundle", type=Path, help="Path to API Gateway QA bundle JSON")
+    aq_cmd.add_argument("--pack", action="append", dest="packs", default=None, help="Optional pack list (defaults to api_gateway_qa)")
+    aq_cmd.add_argument("--min-score", type=int, default=80, help="Minimum passing compliance score (0-100)")
+    aq_cmd.add_argument("--ledger", type=Path, default=None, help="Optional JSONL audit ledger path")
+
     args = parser.parse_args(argv)
     try:
         if args.command == "list-packs":
@@ -137,6 +144,9 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "audit-aws-landing-zone":
             bundle = load_workspace_spec(args.bundle)
             report = audit_aws_landing_zone(bundle, target_name=args.bundle.name, packs=args.packs, min_score=args.min_score)
+        elif args.command == "audit-api-qa":
+            bundle = load_workspace_spec(args.bundle)
+            report = audit_api_gateway_qa(bundle, target_name=args.bundle.name, packs=args.packs, min_score=args.min_score)
         else:
             spec = load_workspace_spec(args.manifest)
             report = audit_workspace(

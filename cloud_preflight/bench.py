@@ -6,6 +6,7 @@ import json
 import time
 
 from .ai_platform import audit_ai_platform
+from .api_gateway_qa import audit_api_gateway_qa
 from .aws_landing_zone import audit_aws_landing_zone
 from .azure_deploy import audit_azure_deployment
 from .capacity_preflight import audit_capacity
@@ -379,5 +380,46 @@ def run_aws_landing_zone_benchmark() -> dict[str, object]:
     }
 
 
+FLAWED_API_QA_BUNDLE = {
+    "wafEnabled": False,
+    "xrayTracingEnabled": False,
+    "sampleRate": 0.0,
+    "cloudwatchAlarmsEnabled": False,
+    "errorHandling": {"expectedCodes": [200], "leakStackTrace": True},
+    "testSuite": {"functionalCases": 1, "edgeCases": 0, "securityCases": 0, "ciGateEnabled": False},
+    "routes": [{"path": "/v1/orders", "authType": "none", "rateLimitRps": 0, "burstLimit": 0, "timeoutMs": 60000, "endpoint": "http://api.internal.local/v1/orders"}],
+}
+HARDENED_API_QA_BUNDLE = {
+    "wafEnabled": True,
+    "xrayTracingEnabled": True,
+    "sampleRate": 0.25,
+    "cloudwatchAlarmsEnabled": True,
+    "errorHandling": {"expectedCodes": [400, 401, 429, 500], "leakStackTrace": False},
+    "testSuite": {"functionalCases": 8, "edgeCases": 4, "securityCases": 4, "ciGateEnabled": True},
+    "routes": [{"path": "/v1/orders", "authType": "jwt", "rateLimitRps": 500, "burstLimit": 1000, "timeoutMs": 5000, "endpoint": "https://api.example.com/v1/orders"}],
+}
+
+
+def run_api_gateway_qa_benchmark(iterations: int = 100) -> dict[str, object]:
+    """Measure AWS API Gateway QA controls caught before vs. after preflight and p95 latency."""
+    flawed = audit_api_gateway_qa(FLAWED_API_QA_BUNDLE, target_name="flawed-api-qa")
+    hardened = audit_api_gateway_qa(HARDENED_API_QA_BUNDLE, target_name="hardened-api-qa")
+    latencies: list[float] = []
+    for _ in range(iterations):
+        t0 = time.perf_counter()
+        audit_api_gateway_qa(HARDENED_API_QA_BUNDLE, target_name="load-api-qa")
+        latencies.append((time.perf_counter() - t0) * 1000.0)
+    latencies.sort()
+    p95_ms = round(latencies[max(0, int(0.95 * len(latencies)) - 1)], 3)
+    return {
+        "before_api_qa_controls_caught": 0,
+        "after_api_qa_controls_caught": flawed.failed_count,
+        "total_api_qa_controls": flawed.evaluated_rules_count,
+        "flawed_api_qa_score": flawed.score,
+        "hardened_api_qa_score": hardened.score,
+        "api_qa_p95_ms": p95_ms,
+    }
+
+
 if __name__ == "__main__":
-    print(json.dumps({**run_benchmark(), **run_service_benchmark(), **run_azure_benchmark(), **run_verify_repair_benchmark(), **run_gitops_benchmark(), **run_capacity_benchmark(), **run_ai_platform_benchmark(), **run_warehouse_benchmark(), **run_media_inference_benchmark(), **run_aws_landing_zone_benchmark()}, indent=2))
+    print(json.dumps({**run_benchmark(), **run_service_benchmark(), **run_azure_benchmark(), **run_verify_repair_benchmark(), **run_gitops_benchmark(), **run_capacity_benchmark(), **run_ai_platform_benchmark(), **run_warehouse_benchmark(), **run_media_inference_benchmark(), **run_aws_landing_zone_benchmark(), **run_api_gateway_qa_benchmark()}, indent=2))

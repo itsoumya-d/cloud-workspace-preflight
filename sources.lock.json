@@ -49,6 +49,10 @@
     "aws_landing_zone": {
       "file": "packs/aws_landing_zone/rules.json",
       "source_url": "https://docs.aws.amazon.com/controltower/latest/userguide/controls.html"
+    },
+    "api_gateway_qa": {
+      "file": "packs/api_gateway_qa/rules.json",
+      "source_url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-control-access-to-api.html"
     }
   }
 }

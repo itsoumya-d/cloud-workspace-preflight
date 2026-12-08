@@ -28,6 +28,7 @@ Measured on this repository with `python3 -m cloud_preflight.bench`:
 | `capacity` | [packs/capacity/rules.json](packs/capacity/rules.json) | 6 | [Kubernetes Horizontal Pod Autoscaling](https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/) |
 | `ai_platform` | [packs/ai_platform/rules.json](packs/ai_platform/rules.json) | 6 | [OWASP Top 10 for LLM Applications](https://genai.owasp.org/llm-top-10/) |
 | `media_inference` | [packs/media_inference/rules.json](packs/media_inference/rules.json) | 6 | [PyTorch Serialization & Model Serving Docs](https://docs.pytorch.org/docs/stable/notes/serialization.html) |
+| `api_gateway_qa` | [packs/api_gateway_qa/rules.json](packs/api_gateway_qa/rules.json) | 6 | [AWS API Gateway Access & X-Ray Docs](https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-control-access-to-api.html) |
 | `aws_landing_zone` | [packs/aws_landing_zone/rules.json](packs/aws_landing_zone/rules.json) | 6 | [AWS Control Tower Controls & Well-Architected](https://docs.aws.amazon.com/controltower/latest/userguide/controls.html) |
 
 ## Quick Start (1 Command, Zero Third-Party Runtime Dependencies)
@@ -283,3 +284,17 @@ print(report.passed, report.score, report.evaluated_rules_count)  # True 100 6
 ### Limits
 - Evaluates declarative JSON landing-zone and SRE configuration bundles offline without calling AWS Organizations, Control Tower APIs, or live DORA telemetry stores.
 - Terraform HCL AST parsing across nested account-factory modules is not covered yet.
+
+## AWS API Gateway QA & X-Ray Preflight (`api_gateway_qa`)
+
+`cloud_preflight.api_gateway_qa` (`audit_api_gateway_qa`, `extract_api_gateway_qa_spec`, CLI `audit-api-qa`) validates route authentication (`jwt`/`iam`/`cognito`/`mtls` + `wafEnabled`), error-contract coverage (`400`, `401`/`403`, `429`, `500` with `leakStackTrace: false`), throttling & timeout bounds (`1 <= timeoutMs <= 29000`), AWS X-Ray tracing & CloudWatch alarms, CI functional/edge/security case counts, and HTTPS endpoints against [packs/api_gateway_qa/rules.json](packs/api_gateway_qa/rules.json).
+
+Measured with `pytest tests/test_api_gateway_qa.py -v` and `python3 -m cloud_preflight.bench`:
+- API QA controls caught before -> after: `0 / 6 -> 6 / 6` (`flawed_api_qa_score: 0`, `hardened_api_qa_score: 100`, `api_qa_p95_ms: 0.146 ms`, `79 / 79` pytest suite passing in `0.99s`)
+
+```bash
+python3 -m cloud_preflight.cli audit-api-qa ./api-qa-bundle.json --ledger ./qa-ledger.jsonl
+```
+
+### Limits
+- Validates normalized API Gateway QA & X-Ray test bundles offline without invoking live AWS API Gateway stages, Postman/Newman runners, or live load generators.
