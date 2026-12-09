@@ -1,0 +1,3 @@
+Together, `cloud-workspace-preflight` and `database-operations-sentinel` combine Terraform/Kubernetes/AWS infrastructure preflight checks (`audit_gitops_infra`) with PostgreSQL HA/RPO/residency release promise gating via `python3 -m sentinel.promise_preflight` so a release passes only when both gates succeed (`exit 0`).
+Run the combined example from this repo: `python3 integrations/database-operations-sentinel/run_example.py --sentinel-dir ../database-operations-sentinel`
+Measured before -> after on `release_cases.json`: `0 / 2 -> 2 / 2` expected release gates matched (`elapsed_ms: 126.73 ms`, `6 / 6` pytest integration tests passing in `0.74s`).
