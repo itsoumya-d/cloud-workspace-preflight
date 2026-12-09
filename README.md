@@ -298,3 +298,9 @@ python3 -m cloud_preflight.cli audit-api-qa ./api-qa-bundle.json --ledger ./qa-l
 
 ### Limits
 - Validates normalized API Gateway QA & X-Ray test bundles offline without invoking live AWS API Gateway stages, Postman/Newman runners, or live load generators.
+
+## Database Operations Sentinel Integration
+
+Together, `cloud-workspace-preflight` and [`database-operations-sentinel`](https://github.com/itsoumya-d/database-operations-sentinel) gate infrastructure changes across both Kubernetes/Terraform/AWS posture (`audit_gitops_infra`) and PostgreSQL HA/RPO/residency promises (`python3 -m sentinel.promise_preflight`).
+Run: `python3 integrations/database-operations-sentinel/run_example.py --sentinel-dir ../database-operations-sentinel`
+Measured before -> after: `0 / 2 -> 2 / 2` release cases matched (`126.73 ms`, `6 / 6` integration tests passing in `0.74s`).

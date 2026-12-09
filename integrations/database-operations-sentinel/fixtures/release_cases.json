@@ -1,0 +1,38 @@
+{
+  "cases": [
+    {
+      "case_id": "hardened-k8s-pg-release",
+      "target_name": "studio-render-cluster",
+      "expected_exit": 0,
+      "infra_bundle": {
+        "workload": {"replicas": 2, "containers": [{"name": "worker-api", "image": "ghcr.io/example/worker-api:v2.4.1", "securityContext": {"privileged": false, "allowPrivilegeEscalation": false}, "resources": {"limits": {"cpu": "500m", "memory": "512Mi"}}}]},
+        "gitops": {"targetRevision": "v2.4.1", "automatedSelfHeal": true},
+        "terraform": {"backendEncrypted": true, "stateLockingEnabled": true},
+        "database": {"tlsEnforced": true, "backupRetentionDays": 14}
+      },
+      "promise_manifest": {
+        "promise_id": "render-metadata-pg-01", "engine": "postgresql", "environment": "prod",
+        "country": "nz", "region": "ap-southeast-2", "storage_gb": 200, "ha_replicas": 2,
+        "max_rpo_seconds": 1.0, "tls_enabled": true, "encryption_at_rest": true,
+        "fencing_enabled": true, "labels": {"team": "platform-infra", "tier": "gold"}
+      }
+    },
+    {
+      "case_id": "flawed-unpinned-rpo-breach",
+      "target_name": "legacy-db-cluster",
+      "expected_exit": 2,
+      "infra_bundle": {
+        "workload": {"replicas": 1, "containers": [{"name": "api", "image": "ghcr.io/example/api:latest", "securityContext": {"privileged": true, "allowPrivilegeEscalation": true}, "resources": {}}]},
+        "gitops": {"targetRevision": "HEAD", "automatedSelfHeal": false},
+        "terraform": {"backendEncrypted": false, "stateLockingEnabled": false},
+        "database": {"tlsEnforced": false, "backupRetentionDays": 0}
+      },
+      "promise_manifest": {
+        "promise_id": "legacy-db-02", "engine": "postgresql", "environment": "prod",
+        "country": "nz", "region": "ap-southeast-2", "storage_gb": 5, "ha_replicas": 0,
+        "max_rpo_seconds": 30.0, "tls_enabled": false, "encryption_at_rest": false,
+        "fencing_enabled": false, "labels": {"api_key": "sk_live_fixture_secret_value"}
+      }
+    }
+  ]
+}
