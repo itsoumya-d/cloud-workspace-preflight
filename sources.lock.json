@@ -53,6 +53,10 @@
     "api_gateway_qa": {
       "file": "packs/api_gateway_qa/rules.json",
       "source_url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-control-access-to-api.html"
+    },
+    "conversational_ai": {
+      "file": "packs/conversational_ai/rules.json",
+      "source_url": "https://genai.owasp.org/llm-top-10/"
     }
   }
 }

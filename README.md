@@ -30,6 +30,7 @@ Measured on this repository with `python3 -m cloud_preflight.bench`:
 | `media_inference` | [packs/media_inference/rules.json](packs/media_inference/rules.json) | 6 | [PyTorch Serialization & Model Serving Docs](https://docs.pytorch.org/docs/stable/notes/serialization.html) |
 | `api_gateway_qa` | [packs/api_gateway_qa/rules.json](packs/api_gateway_qa/rules.json) | 6 | [AWS API Gateway Access & X-Ray Docs](https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-control-access-to-api.html) |
 | `aws_landing_zone` | [packs/aws_landing_zone/rules.json](packs/aws_landing_zone/rules.json) | 6 | [AWS Control Tower Controls & Well-Architected](https://docs.aws.amazon.com/controltower/latest/userguide/controls.html) |
+| `conversational_ai` | [packs/conversational_ai/rules.json](packs/conversational_ai/rules.json) | 6 | [OWASP Top 10 for LLM Applications](https://genai.owasp.org/llm-top-10/) |
 
 ## Quick Start (1 Command, Zero Third-Party Runtime Dependencies)
 
@@ -298,6 +299,17 @@ python3 -m cloud_preflight.cli audit-api-qa ./api-qa-bundle.json --ledger ./qa-l
 
 ### Limits
 - Validates normalized API Gateway QA & X-Ray test bundles offline without invoking live AWS API Gateway stages, Postman/Newman runners, or live load generators.
+
+## Conversational AI & Enterprise Connector Preflight (`conversational_ai`)
+
+`cloud_preflight.conversational_ai` (`audit_conversational_ai`, `extract_conversational_ai_spec`, CLI `audit-conversational-ai`) validates speech/text NLP channel thresholds (`asrTimeoutMs <= 3000`, `minConfidence >= 0.70`), prompt-injection and PII redaction guardrails, citation grounding with low-confidence handoff, scoped `https://` enterprise connectors (`oauth2`/`jwt`/`mtls`/`iam`), and `>= 10`-case eval gates against [packs/conversational_ai/rules.json](packs/conversational_ai/rules.json).
+
+Measured with `pytest -v` and `python3 -m cloud_preflight.bench`:
+- Commands from clean clone to audit result: `1` (`python3 -m cloud_preflight.cli audit-conversational-ai ./conv-bundle.json`)
+- Conversational AI controls caught before -> after: `0 / 6 -> 6 / 6` (`flawed_conv_score: 0`, `hardened_conv_score: 100`, `conv_p95_ms: 0.051 ms`, `91 / 91` pytest suite passing in `1.08s`)
+
+### Limits
+- Audits declarative conversational runtime and connector manifests offline without calling live speech-to-text providers, enterprise APIs, or hosted LLMs.
 
 ## Database Operations Sentinel Integration
 

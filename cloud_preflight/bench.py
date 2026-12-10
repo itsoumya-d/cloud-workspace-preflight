@@ -10,6 +10,7 @@ from .api_gateway_qa import audit_api_gateway_qa
 from .aws_landing_zone import audit_aws_landing_zone
 from .azure_deploy import audit_azure_deployment
 from .capacity_preflight import audit_capacity
+from .conversational_ai import audit_conversational_ai
 from .dataform_warehouse import audit_warehouse_transform
 from .gitops_k8s import audit_gitops_infra
 from .media_inference import audit_media_inference
@@ -421,5 +422,46 @@ def run_api_gateway_qa_benchmark(iterations: int = 100) -> dict[str, object]:
     }
 
 
+FLAWED_CONVERSATIONAL_AI_BUNDLE = {
+    "channels": {
+        "text": {"enabled": True, "minConfidence": 0.4},
+        "speech": {"enabled": False, "asrTimeoutMs": 5500, "minConfidence": 0.5},
+    },
+    "guardrails": {"promptInjectionCheck": False, "piiRedactionEnabled": False, "requireGrounding": False, "lowConfidenceHandoff": False},
+    "evaluation": {"evalGateEnabled": False, "evalCaseCount": 2},
+    "connectors": [{"system": "erp", "authType": "none", "scopes": [], "allowUnscopedWrite": True, "endpoint": "http://erp.internal/api"}],
+}
+HARDENED_CONVERSATIONAL_AI_BUNDLE = {
+    "channels": {
+        "text": {"enabled": True, "minConfidence": 0.8},
+        "speech": {"enabled": True, "asrTimeoutMs": 1200, "minConfidence": 0.78},
+    },
+    "guardrails": {"promptInjectionCheck": True, "piiRedactionEnabled": True, "requireGrounding": True, "lowConfidenceHandoff": True},
+    "evaluation": {"evalGateEnabled": True, "evalCaseCount": 12},
+    "connectors": [{"system": "work-orders", "authType": "oauth2", "scopes": ["tickets:read"], "allowUnscopedWrite": False, "endpoint": "https://api.example.com/work-orders"}],
+}
+
+
+def run_conversational_ai_benchmark(iterations: int = 100) -> dict[str, object]:
+    """Measure conversational NLP/speech chatbot controls caught before vs. after preflight."""
+    flawed = audit_conversational_ai(FLAWED_CONVERSATIONAL_AI_BUNDLE, target_name="flawed-conv")
+    hardened = audit_conversational_ai(HARDENED_CONVERSATIONAL_AI_BUNDLE, target_name="hardened-conv")
+    latencies: list[float] = []
+    for _ in range(iterations):
+        t0 = time.perf_counter()
+        audit_conversational_ai(HARDENED_CONVERSATIONAL_AI_BUNDLE, target_name="bench-conv")
+        latencies.append((time.perf_counter() - t0) * 1000.0)
+    latencies.sort()
+    p95_ms = round(latencies[max(0, int(0.95 * len(latencies)) - 1)], 3)
+    return {
+        "before_conv_controls_caught": 0,
+        "after_conv_controls_caught": flawed.failed_count,
+        "total_conv_controls": flawed.evaluated_rules_count,
+        "flawed_conv_score": flawed.score,
+        "hardened_conv_score": hardened.score,
+        "conv_p95_ms": p95_ms,
+    }
+
+
 if __name__ == "__main__":
-    print(json.dumps({**run_benchmark(), **run_service_benchmark(), **run_azure_benchmark(), **run_verify_repair_benchmark(), **run_gitops_benchmark(), **run_capacity_benchmark(), **run_ai_platform_benchmark(), **run_warehouse_benchmark(), **run_media_inference_benchmark(), **run_aws_landing_zone_benchmark(), **run_api_gateway_qa_benchmark()}, indent=2))
+    print(json.dumps({**run_benchmark(), **run_service_benchmark(), **run_azure_benchmark(), **run_verify_repair_benchmark(), **run_gitops_benchmark(), **run_capacity_benchmark(), **run_ai_platform_benchmark(), **run_warehouse_benchmark(), **run_media_inference_benchmark(), **run_aws_landing_zone_benchmark(), **run_api_gateway_qa_benchmark(), **run_conversational_ai_benchmark()}, indent=2))

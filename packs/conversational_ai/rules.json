@@ -1,0 +1,67 @@
+{
+  "pack": "conversational_ai",
+  "version": "1.0.0",
+  "rules": [
+    {
+      "id": "CONV-NLP-001",
+      "severity": "high",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "speech_text_channels_ready",
+      "message": "Speech and text NLP channels must enforce ASR timeout <= 3000 ms and confidence >= 0.70.",
+      "remediation": "Enable text/speech channels with asrTimeoutMs <= 3000 and minConfidence >= 0.70.",
+      "source_url": "https://genai.owasp.org/llm-top-10/"
+    },
+    {
+      "id": "CONV-SEC-001",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "prompt_guardrails_enabled",
+      "message": "Conversational endpoints must screen prompt injections and redact PII.",
+      "remediation": "Set guardrails.promptInjectionCheck = true and piiRedactionEnabled = true.",
+      "source_url": "https://genai.owasp.org/llm-top-10/"
+    },
+    {
+      "id": "CONV-INT-001",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "enterprise_connectors_scoped",
+      "message": "Enterprise connectors require scoped OAuth2/JWT/mTLS/IAM auth with explicit scopes.",
+      "remediation": "Set authType, non-empty scopes[], and allowUnscopedWrite = false on every connector.",
+      "source_url": "https://docs.aws.amazon.com/bedrock/latest/userguide/security.html"
+    },
+    {
+      "id": "CONV-GND-001",
+      "severity": "high",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "grounding_and_fallback_enabled",
+      "message": "Responses must require citation grounding and low-confidence fallback handoff.",
+      "remediation": "Set guardrails.requireGrounding = true and lowConfidenceHandoff = true.",
+      "source_url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/"
+    },
+    {
+      "id": "CONV-EVAL-001",
+      "severity": "medium",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "eval_dataset_gate_enabled",
+      "message": "Chatbot promotion requires an eval gate covering at least 10 fixed benchmark utterances.",
+      "remediation": "Set evaluation.evalGateEnabled = true with evalCaseCount >= 10.",
+      "source_url": "https://genai.owasp.org/llm-top-10/"
+    },
+    {
+      "id": "CONV-TLS-001",
+      "severity": "critical",
+      "weight": 10,
+      "kind": "forbid_substring",
+      "field": "connector_endpoints",
+      "forbidden": "http://",
+      "message": "Enterprise chatbot connectors must communicate over https:// rather than plain http://.",
+      "remediation": "Upgrade all http:// connector endpoints to https://.",
+      "source_url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-control-access-to-api.html"
+    }
+  ]
+}

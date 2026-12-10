@@ -12,6 +12,7 @@ from .api_gateway_qa import audit_api_gateway_qa
 from .aws_landing_zone import audit_aws_landing_zone
 from .azure_deploy import audit_azure_deployment
 from .capacity_preflight import audit_capacity
+from .conversational_ai import audit_conversational_ai
 from .dataform_warehouse import audit_warehouse_transform
 from .gitops_k8s import audit_gitops_infra
 from .media_inference import audit_media_inference
@@ -107,6 +108,12 @@ def main(argv: list[str] | None = None) -> int:
     aq_cmd.add_argument("--min-score", type=int, default=80, help="Minimum passing compliance score (0-100)")
     aq_cmd.add_argument("--ledger", type=Path, default=None, help="Optional JSONL audit ledger path")
 
+    cv_cmd = sub.add_parser("audit-conversational-ai", help="Audit a speech/text NLP chatbot bundle against conversational_ai")
+    cv_cmd.add_argument("bundle", type=Path, help="Path to conversational AI bundle JSON")
+    cv_cmd.add_argument("--pack", action="append", dest="packs", default=None, help="Optional pack list (defaults to conversational_ai)")
+    cv_cmd.add_argument("--min-score", type=int, default=80, help="Minimum passing compliance score (0-100)")
+    cv_cmd.add_argument("--ledger", type=Path, default=None, help="Optional JSONL audit ledger path")
+
     args = parser.parse_args(argv)
     try:
         if args.command == "list-packs":
@@ -147,6 +154,9 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "audit-api-qa":
             bundle = load_workspace_spec(args.bundle)
             report = audit_api_gateway_qa(bundle, target_name=args.bundle.name, packs=args.packs, min_score=args.min_score)
+        elif args.command == "audit-conversational-ai":
+            bundle = load_workspace_spec(args.bundle)
+            report = audit_conversational_ai(bundle, target_name=args.bundle.name, packs=args.packs, min_score=args.min_score)
         else:
             spec = load_workspace_spec(args.manifest)
             report = audit_workspace(
