@@ -12,6 +12,7 @@ from .api_gateway_qa import audit_api_gateway_qa
 from .aws_landing_zone import audit_aws_landing_zone
 from .azure_deploy import audit_azure_deployment
 from .capacity_preflight import audit_capacity
+from .cloud_governance import audit_cloud_governance
 from .conversational_ai import audit_conversational_ai
 from .dataform_warehouse import audit_warehouse_transform
 from .gitops_k8s import audit_gitops_infra
@@ -114,6 +115,12 @@ def main(argv: list[str] | None = None) -> int:
     cv_cmd.add_argument("--min-score", type=int, default=80, help="Minimum passing compliance score (0-100)")
     cv_cmd.add_argument("--ledger", type=Path, default=None, help="Optional JSONL audit ledger path")
 
+    cg_cmd = sub.add_parser("audit-cloud-governance", help="Audit an enterprise cloud governance, FinOps, and migration bundle against cloud_governance")
+    cg_cmd.add_argument("bundle", type=Path, help="Path to cloud governance bundle JSON")
+    cg_cmd.add_argument("--pack", action="append", dest="packs", default=None, help="Optional pack list (defaults to cloud_governance)")
+    cg_cmd.add_argument("--min-score", type=int, default=80, help="Minimum passing compliance score (0-100)")
+    cg_cmd.add_argument("--ledger", type=Path, default=None, help="Optional JSONL audit ledger path")
+
     args = parser.parse_args(argv)
     try:
         if args.command == "list-packs":
@@ -157,6 +164,9 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "audit-conversational-ai":
             bundle = load_workspace_spec(args.bundle)
             report = audit_conversational_ai(bundle, target_name=args.bundle.name, packs=args.packs, min_score=args.min_score)
+        elif args.command == "audit-cloud-governance":
+            bundle = load_workspace_spec(args.bundle)
+            report = audit_cloud_governance(bundle, target_name=args.bundle.name, packs=args.packs, min_score=args.min_score)
         else:
             spec = load_workspace_spec(args.manifest)
             report = audit_workspace(

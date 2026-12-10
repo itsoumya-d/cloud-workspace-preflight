@@ -5,6 +5,7 @@ from .api_gateway_qa import audit_api_gateway_qa, extract_api_gateway_qa_spec
 from .aws_landing_zone import audit_aws_landing_zone, extract_aws_landing_zone_spec
 from .azure_deploy import audit_azure_deployment, extract_arm_deployment_spec
 from .capacity_preflight import audit_capacity, extract_capacity_spec
+from .cloud_governance import audit_cloud_governance, extract_cloud_governance_spec
 from .conversational_ai import audit_conversational_ai, extract_conversational_ai_spec
 from .dataform_warehouse import audit_warehouse_transform, extract_warehouse_transform_spec
 from .gitops_k8s import audit_gitops_infra, extract_gitops_infra_spec
@@ -31,6 +32,7 @@ __all__ = [
     "audit_aws_landing_zone",
     "audit_azure_deployment",
     "audit_capacity",
+    "audit_cloud_governance",
     "audit_conversational_ai",
     "audit_dockerfile_service",
     "audit_gitops_infra",
@@ -42,6 +44,7 @@ __all__ = [
     "extract_aws_landing_zone_spec",
     "extract_arm_deployment_spec",
     "extract_capacity_spec",
+    "extract_cloud_governance_spec",
     "extract_conversational_ai_spec",
     "extract_docker_service_spec",
     "extract_gitops_infra_spec",

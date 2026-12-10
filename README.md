@@ -31,6 +31,7 @@ Measured on this repository with `python3 -m cloud_preflight.bench`:
 | `api_gateway_qa` | [packs/api_gateway_qa/rules.json](packs/api_gateway_qa/rules.json) | 6 | [AWS API Gateway Access & X-Ray Docs](https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-control-access-to-api.html) |
 | `aws_landing_zone` | [packs/aws_landing_zone/rules.json](packs/aws_landing_zone/rules.json) | 6 | [AWS Control Tower Controls & Well-Architected](https://docs.aws.amazon.com/controltower/latest/userguide/controls.html) |
 | `conversational_ai` | [packs/conversational_ai/rules.json](packs/conversational_ai/rules.json) | 6 | [OWASP Top 10 for LLM Applications](https://genai.owasp.org/llm-top-10/) |
+| `cloud_governance` | [packs/cloud_governance/rules.json](packs/cloud_governance/rules.json) | 6 | [Azure Policy & Well-Architected Framework](https://learn.microsoft.com/en-us/azure/governance/policy/overview) |
 
 ## Quick Start (1 Command, Zero Third-Party Runtime Dependencies)
 
@@ -310,6 +311,21 @@ Measured with `pytest -v` and `python3 -m cloud_preflight.bench`:
 
 ### Limits
 - Audits declarative conversational runtime and connector manifests offline without calling live speech-to-text providers, enterprise APIs, or hosted LLMs.
+
+## Cloud Architecture Governance & Migration Preflight (`cloud_governance`)
+
+`cloud_preflight.cloud_governance` (`audit_cloud_governance`, `extract_cloud_governance_spec`, CLI `audit-cloud-governance`) validates enterprise cloud landing-zone policy enforcement (`policyMode == "enforce"`, no wildcard RBAC, PIM JIT + MFA), FinOps cost-allocation tagging (`owner`, `environment`, `cost_center`) with `50%-100%` budget alerts and rightsizing, migration wave dependency/cutover/rollback checks (`0 < rpoMinutes <= rtoMinutes`), zero-trust private-endpoint & TLS >= 1.2 segmentation, ZRS/GRS/GZRS/multi-region DR drill recency (`<= 180` days), and signed Architecture Decision Records (ADRs) with `>= 99.0%` SLOs against [packs/cloud_governance/rules.json](packs/cloud_governance/rules.json).
+
+Measured with `pytest -v` and `python3 -m cloud_preflight.bench`:
+- Commands from clean clone to audit result: `1` (`python3 -m cloud_preflight.cli audit-cloud-governance ./cloud-gov.json`)
+- Governance & migration controls caught before -> after: `0 / 6 -> 6 / 6` (`flawed_cloud_gov_score: 0`, `hardened_cloud_gov_score: 100`, `cloud_gov_p95_ms: 0.192 ms`, `98 / 98` pytest suite passing in `2.72s`)
+
+```bash
+python3 -m cloud_preflight.cli audit-cloud-governance ./cloud-gov.json --ledger ./cgov-ledger.jsonl
+```
+
+### Limits
+- Validates normalized JSON architecture, FinOps, and migration manifests offline without querying Azure Resource Graph, AWS Cost Explorer, or live DR runbooks.
 
 ## Database Operations Sentinel Integration
 

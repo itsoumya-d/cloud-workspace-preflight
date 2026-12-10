@@ -1,0 +1,66 @@
+{
+  "pack": "cloud_governance",
+  "version": "1.0.0",
+  "rules": [
+    {
+      "id": "CGOV-001",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "policy_guardrails_enforced",
+      "message": "Enterprise cloud landing zone must enforce deny/deploy Azure Policy or org guardrails, forbid wildcard owner RBAC, and require PIM JIT access with MFA.",
+      "remediation": "Set policy assignment mode to enforce, disallow wildcard RBAC principals, and enable PIM JIT elevation with MFA.",
+      "source_url": "https://learn.microsoft.com/en-us/azure/governance/policy/overview"
+    },
+    {
+      "id": "CGOV-002",
+      "severity": "high",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "finops_budget_tagging_enforced",
+      "message": "FinOps governance must enforce cost allocation tags (owner, environment, cost_center), monthly budget threshold alerts (50%-100%), and idle resource rightsizing.",
+      "remediation": "Require owner/environment/cost_center tags, configure monthly budget alerts between 50% and 100%, and enable rightsizing checks.",
+      "source_url": "https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/"
+    },
+    {
+      "id": "CGOV-003",
+      "severity": "high",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "migration_wave_rollback_verified",
+      "message": "Cloud migration waves must declare a supported strategy, verified dependency mapping, cutover rehearsal pass, and bounded rollback (0 < rpoMinutes <= rtoMinutes).",
+      "remediation": "Document migration strategy (rehost/replatform/refactor), verify dependencies, pass cutover rehearsal, and set positive rollback and RPO <= RTO bounds.",
+      "source_url": "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/migrate/"
+    },
+    {
+      "id": "CGOV-004",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "network_zero_trust_segmentation",
+      "message": "Cloud network topology must require private endpoints, hub-spoke isolation, zero 0.0.0.0/0 admin ingress, and TLS >= 1.2.",
+      "remediation": "Enable private endpoints, enforce hub-spoke segmentation, remove 0.0.0.0/0 admin ingress, and enforce TLS >= 1.2.",
+      "source_url": "https://learn.microsoft.com/en-us/azure/well-architected/security/"
+    },
+    {
+      "id": "CGOV-005",
+      "severity": "high",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "dr_resilience_drill_verified",
+      "message": "Disaster recovery posture must use ZRS/GRS/GZRS or multi-region replication with a verified DR failover drill within the last 180 days.",
+      "remediation": "Configure geo- or zone-redundant replication and complete a DR drill every <= 180 days.",
+      "source_url": "https://learn.microsoft.com/en-us/azure/well-architected/reliability/"
+    },
+    {
+      "id": "CGOV-006",
+      "severity": "medium",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "architecture_adr_slo_complete",
+      "message": "Cloud architecture baseline must have a signed Architecture Decision Record (ADR), availability SLO >= 99.0%, and centralized log retention >= 90 days.",
+      "remediation": "Record ADR sign-off, set availability SLO between 99.0% and 100.0%, and retain centralized logs for >= 90 days.",
+      "source_url": "https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/"
+    }
+  ]
+}
