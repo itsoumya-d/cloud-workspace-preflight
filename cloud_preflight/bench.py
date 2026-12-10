@@ -10,6 +10,7 @@ from .api_gateway_qa import audit_api_gateway_qa
 from .aws_landing_zone import audit_aws_landing_zone
 from .azure_deploy import audit_azure_deployment
 from .capacity_preflight import audit_capacity
+from .cloud_governance import audit_cloud_governance
 from .conversational_ai import audit_conversational_ai
 from .dataform_warehouse import audit_warehouse_transform
 from .gitops_k8s import audit_gitops_infra
@@ -463,5 +464,44 @@ def run_conversational_ai_benchmark(iterations: int = 100) -> dict[str, object]:
     }
 
 
+FLAWED_CLOUD_GOVERNANCE_BUNDLE = {
+    "governance": {"policyMode": "audit", "wildcardRbacAllowed": True, "pimJitRequired": False, "mfaRequired": False},
+    "finops": {"requiredTags": ["owner"], "alertThresholdPct": 120, "rightsizingEnabled": False},
+    "migration": {"strategy": "lift", "dependenciesMapped": False, "cutoverRehearsed": False, "rollbackWindowMinutes": 0, "rtoMinutes": 30, "rpoMinutes": 60},
+    "network": {"privateEndpointsRequired": False, "hubSpokeIsolation": False, "publicAdminIngressOpen": True, "minTlsVersion": 1.0},
+    "resilience": {"redundancyMode": "lrs", "lastDrDrillDays": 365},
+    "operations": {"adrSignedOff": False, "sloTargetPct": 95.0, "logRetentionDays": 14},
+}
+HARDENED_CLOUD_GOVERNANCE_BUNDLE = {
+    "governance": {"policyMode": "enforce", "wildcardRbacAllowed": False, "pimJitRequired": True, "mfaRequired": True},
+    "finops": {"requiredTags": ["owner", "environment", "cost_center"], "alertThresholdPct": 85, "rightsizingEnabled": True},
+    "migration": {"strategy": "replatform", "dependenciesMapped": True, "cutoverRehearsed": True, "rollbackWindowMinutes": 30, "rtoMinutes": 60, "rpoMinutes": 15},
+    "network": {"privateEndpointsRequired": True, "hubSpokeIsolation": True, "publicAdminIngressOpen": False, "minTlsVersion": 1.2},
+    "resilience": {"redundancyMode": "gzrs", "lastDrDrillDays": 45},
+    "operations": {"adrSignedOff": True, "sloTargetPct": 99.9, "logRetentionDays": 180},
+}
+
+
+def run_cloud_governance_benchmark(iterations: int = 100) -> dict[str, object]:
+    """Measure cloud governance, FinOps, and migration controls caught before vs. after."""
+    flawed = audit_cloud_governance(FLAWED_CLOUD_GOVERNANCE_BUNDLE, target_name="flawed-cgov")
+    hardened = audit_cloud_governance(HARDENED_CLOUD_GOVERNANCE_BUNDLE, target_name="hardened-cgov")
+    latencies: list[float] = []
+    for _ in range(iterations):
+        t0 = time.perf_counter()
+        audit_cloud_governance(HARDENED_CLOUD_GOVERNANCE_BUNDLE, target_name="bench-cgov")
+        latencies.append((time.perf_counter() - t0) * 1000.0)
+    latencies.sort()
+    p95_ms = round(latencies[max(0, int(0.95 * len(latencies)) - 1)], 3)
+    return {
+        "before_cloud_gov_controls_caught": 0,
+        "after_cloud_gov_controls_caught": flawed.failed_count,
+        "total_cloud_gov_controls": flawed.evaluated_rules_count,
+        "flawed_cloud_gov_score": flawed.score,
+        "hardened_cloud_gov_score": hardened.score,
+        "cloud_gov_p95_ms": p95_ms,
+    }
+
+
 if __name__ == "__main__":
-    print(json.dumps({**run_benchmark(), **run_service_benchmark(), **run_azure_benchmark(), **run_verify_repair_benchmark(), **run_gitops_benchmark(), **run_capacity_benchmark(), **run_ai_platform_benchmark(), **run_warehouse_benchmark(), **run_media_inference_benchmark(), **run_aws_landing_zone_benchmark(), **run_api_gateway_qa_benchmark(), **run_conversational_ai_benchmark()}, indent=2))
+    print(json.dumps({**run_benchmark(), **run_service_benchmark(), **run_azure_benchmark(), **run_verify_repair_benchmark(), **run_gitops_benchmark(), **run_capacity_benchmark(), **run_ai_platform_benchmark(), **run_warehouse_benchmark(), **run_media_inference_benchmark(), **run_aws_landing_zone_benchmark(), **run_api_gateway_qa_benchmark(), **run_conversational_ai_benchmark(), **run_cloud_governance_benchmark()}, indent=2))

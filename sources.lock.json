@@ -57,6 +57,10 @@
     "conversational_ai": {
       "file": "packs/conversational_ai/rules.json",
       "source_url": "https://genai.owasp.org/llm-top-10/"
+    },
+    "cloud_governance": {
+      "file": "packs/cloud_governance/rules.json",
+      "source_url": "https://learn.microsoft.com/en-us/azure/governance/policy/overview"
     }
   }
 }
