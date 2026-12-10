@@ -332,3 +332,8 @@ python3 -m cloud_preflight.cli audit-cloud-governance ./cloud-gov.json --ledger 
 Together, `cloud-workspace-preflight` and [`database-operations-sentinel`](https://github.com/itsoumya-d/database-operations-sentinel) gate infrastructure changes across both Kubernetes/Terraform/AWS posture (`audit_gitops_infra`) and PostgreSQL HA/RPO/residency promises (`python3 -m sentinel.promise_preflight`).
 Run: `python3 integrations/database-operations-sentinel/run_example.py --sentinel-dir ../database-operations-sentinel`
 Measured before -> after: `0 / 2 -> 2 / 2` release cases matched (`126.73 ms`, `6 / 6` integration tests passing in `0.74s`).
+
+## Combined Workspace + Surface Rollout Gate (`surface-karya`)
+Together, `cloud-workspace-preflight` and `surface-karya` combine multi-cloud AWS/Docker/privacy workspace preflight checks (`audit_workspace`) with Generative UI surface payload verification via `python3 -m surface_karya.cli verify` ([integrations/surface-karya/](integrations/surface-karya/)).
+Run the combined example: `python3 integrations/surface-karya/run_example.py --surface-karya-dir ../surface-karya`
+Measured before -> after: `0 / 2 -> 2 / 2` rollout cases matched (`237.32 ms`, `6 / 6` integration tests passing in `0.79s`).

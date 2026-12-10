@@ -1,0 +1,65 @@
+{
+  "cases": [
+    {
+      "case_id": "hardened-service-and-ui-rollout",
+      "target_name": "checkout-surface-api",
+      "expected_exit": 0,
+      "packs": ["aws", "docker", "privacy"],
+      "workspace_manifest": {
+        "iam_actions": ["s3:GetObject"],
+        "ebs_encrypted": true,
+        "imdsv2_required": true,
+        "base_image_tag": "python:3.11-slim",
+        "non_root_user_configured": true,
+        "healthcheck_endpoint_defined": true,
+        "cors_allow_origins": "https://app.example.com",
+        "pii_redaction_enabled": true,
+        "tls_in_transit_enforced": true,
+        "data_retention_days": 30,
+        "consent_opt_out_supported": true
+      },
+      "surface_payload": {
+        "surface_id": "checkout-summary",
+        "component_type": "card",
+        "title": "Order Summary",
+        "confidence_score": 0.96,
+        "status": "ready",
+        "props": {
+          "currency": "USD",
+          "variant": "compact"
+        }
+      }
+    },
+    {
+      "case_id": "flawed-root-image-and-polluted-surface",
+      "target_name": "legacy-surface-api",
+      "expected_exit": 2,
+      "packs": ["aws", "docker", "privacy"],
+      "workspace_manifest": {
+        "iam_actions": ["s3:*"],
+        "ebs_encrypted": false,
+        "imdsv2_required": false,
+        "base_image_tag": "python:latest",
+        "non_root_user_configured": false,
+        "healthcheck_endpoint_defined": false,
+        "cors_allow_origins": "*",
+        "pii_redaction_enabled": false,
+        "tls_in_transit_enforced": false,
+        "data_retention_days": 0,
+        "consent_opt_out_supported": false
+      },
+      "surface_payload": {
+        "surface_id": "legacy-form",
+        "component_type": "card",
+        "title": "  Legacy\\x00  ",
+        "confidence_score": 1.45,
+        "status": "draft",
+        "props": {
+          "__proto__": {
+            "admin": true
+          }
+        }
+      }
+    }
+  ]
+}
