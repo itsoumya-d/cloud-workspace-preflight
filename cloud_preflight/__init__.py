@@ -20,6 +20,7 @@ from .preflight import (
     load_workspace_spec,
 )
 from .service_preflight import audit_dockerfile_service, extract_docker_service_spec
+from .service_standards import audit_service_standards, extract_service_standards_spec
 from .snowflake_dbt import audit_snowflake_dbt, extract_snowflake_dbt_spec
 from .verify_repair import load_rubric, repair_and_verify, verify_report
 
@@ -38,6 +39,7 @@ __all__ = [
     "audit_dockerfile_service",
     "audit_gitops_infra",
     "audit_media_inference",
+    "audit_service_standards",
     "audit_snowflake_dbt",
     "audit_warehouse_transform",
     "audit_workspace",
@@ -51,6 +53,7 @@ __all__ = [
     "extract_docker_service_spec",
     "extract_gitops_infra_spec",
     "extract_media_inference_spec",
+    "extract_service_standards_spec",
     "extract_snowflake_dbt_spec",
     "extract_warehouse_transform_spec",
     "load_rubric",

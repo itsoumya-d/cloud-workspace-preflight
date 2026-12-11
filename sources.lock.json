@@ -65,6 +65,10 @@
     "snowflake_dbt": {
       "file": "packs/snowflake_dbt/rules.json",
       "source_url": "https://docs.getdbt.com/docs/mesh/govern/model-contracts"
+    },
+    "service_standards": {
+      "file": "packs/service_standards/rules.json",
+      "source_url": "https://dora.dev/guides/dora-metrics-four-keys/"
     }
   }
 }
