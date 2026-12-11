@@ -7,6 +7,7 @@ import json
 import sys
 from pathlib import Path
 
+from .agent_instructions import audit_agent_instruction_file, audit_agent_instructions
 from .ai_platform import audit_ai_platform
 from .api_gateway_qa import audit_api_gateway_qa
 from .aws_landing_zone import audit_aws_landing_zone
@@ -135,6 +136,13 @@ def main(argv: list[str] | None = None) -> int:
     es_cmd.add_argument("--min-score", type=int, default=80, help="Minimum passing compliance score (0-100)")
     es_cmd.add_argument("--ledger", type=Path, default=None, help="Optional JSONL audit ledger path")
 
+    ai_doc_cmd = sub.add_parser("audit-agent-instructions", help="Audit repository agent instructions (AGENTS.md/CLAUDE.md/SKILL.md) or JSON spec against agent_instructions")
+    ai_doc_cmd.add_argument("target", type=Path, help="Path to markdown instruction/skill file or JSON bundle")
+    ai_doc_cmd.add_argument("--repo-root", type=Path, default=None, help="Repository root used to verify local path links in markdown")
+    ai_doc_cmd.add_argument("--pack", action="append", dest="packs", default=None, help="Optional pack list (defaults to agent_instructions)")
+    ai_doc_cmd.add_argument("--min-score", type=int, default=80, help="Minimum passing compliance score (0-100)")
+    ai_doc_cmd.add_argument("--ledger", type=Path, default=None, help="Optional JSONL audit ledger path")
+
     args = parser.parse_args(argv)
     try:
         if args.command == "list-packs":
@@ -187,6 +195,12 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "audit-service-standards":
             bundle = load_workspace_spec(args.bundle)
             report = audit_service_standards(bundle, target_name=args.bundle.name, packs=args.packs, min_score=args.min_score)
+        elif args.command == "audit-agent-instructions":
+            if args.target.suffix.lower() == ".json":
+                bundle = load_workspace_spec(args.target)
+                report = audit_agent_instructions(bundle, target_name=args.target.name, packs=args.packs, min_score=args.min_score)
+            else:
+                report = audit_agent_instruction_file(args.target, repo_root=args.repo_root, min_score=args.min_score)
         else:
             spec = load_workspace_spec(args.manifest)
             report = audit_workspace(

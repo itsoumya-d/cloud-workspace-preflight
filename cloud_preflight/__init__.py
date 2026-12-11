@@ -1,5 +1,11 @@
 """Multi-cloud workspace & agent-sandbox preflight validator."""
 
+from .agent_instructions import (
+    audit_agent_instruction_file,
+    audit_agent_instructions,
+    evaluate_agent_instructions_suite,
+    extract_agent_instructions_spec,
+)
 from .ai_platform import audit_ai_platform, extract_ai_platform_spec
 from .api_gateway_qa import audit_api_gateway_qa, extract_api_gateway_qa_spec
 from .aws_landing_zone import audit_aws_landing_zone, extract_aws_landing_zone_spec
@@ -29,6 +35,8 @@ __all__ = [
     "PreflightFinding",
     "PreflightReport",
     "RulePack",
+    "audit_agent_instruction_file",
+    "audit_agent_instructions",
     "audit_ai_platform",
     "audit_api_gateway_qa",
     "audit_aws_landing_zone",
@@ -43,6 +51,8 @@ __all__ = [
     "audit_snowflake_dbt",
     "audit_warehouse_transform",
     "audit_workspace",
+    "evaluate_agent_instructions_suite",
+    "extract_agent_instructions_spec",
     "extract_ai_platform_spec",
     "extract_api_gateway_qa_spec",
     "extract_aws_landing_zone_spec",

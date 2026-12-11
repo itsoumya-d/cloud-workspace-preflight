@@ -34,6 +34,7 @@ Measured on this repository with `python3 -m cloud_preflight.bench`:
 | `cloud_governance` | [packs/cloud_governance/rules.json](packs/cloud_governance/rules.json) | 6 | [Azure Policy & Well-Architected Framework](https://learn.microsoft.com/en-us/azure/governance/policy/overview) |
 | `snowflake_dbt` | [packs/snowflake_dbt/rules.json](packs/snowflake_dbt/rules.json) | 6 | [dbt Model Contracts Docs](https://docs.getdbt.com/docs/mesh/govern/model-contracts) |
 | `service_standards` | [packs/service_standards/rules.json](packs/service_standards/rules.json) | 6 | [DORA Metrics Four Keys](https://dora.dev/guides/dora-metrics-four-keys/) |
+| `agent_instructions` | [packs/agent_instructions/rules.json](packs/agent_instructions/rules.json) | 6 | [Claude Code Memory & Best Practices](https://docs.anthropic.com/en/docs/claude-code/memory) |
 
 ## Quick Start (1 Command, Zero Third-Party Runtime Dependencies)
 
@@ -379,3 +380,18 @@ Measured before -> after: `0 / 2 -> 2 / 2` release cases matched (`126.73 ms`, `
 Together, `cloud-workspace-preflight` and `surface-karya` combine multi-cloud AWS/Docker/privacy workspace preflight checks (`audit_workspace`) with Generative UI surface payload verification via `python3 -m surface_karya.cli verify` ([integrations/surface-karya/](integrations/surface-karya/)).
 Run the combined example: `python3 integrations/surface-karya/run_example.py --surface-karya-dir ../surface-karya`
 Measured before -> after: `0 / 2 -> 2 / 2` rollout cases matched (`237.32 ms`, `6 / 6` integration tests passing in `0.79s`).
+
+## Agent Instructions & Skill Quality Preflight (`agent_instructions`)
+
+`cloud_preflight.agent_instructions` (`audit_agent_instructions`, `audit_agent_instruction_file`, `evaluate_agent_instructions_suite`, CLI `audit-agent-instructions`) validates repository coding-agent instructions (`AGENTS.md`, `CLAUDE.md`, `SKILL.md`) and normalized skill manifests against [packs/agent_instructions/rules.json](packs/agent_instructions/rules.json): YAML frontmatter (`name` + `description`), explicit trigger/scope boundaries, runnable verification commands with expected outcomes, human-approval and no-bypass safety rules (`--no-verify`/`--force`), conflict/ambiguity checks, ordered workflow steps with live local link verification, and a `<= 400` line context budget.
+
+Measured on the 12-case evaluation suite with `pytest -v` and `python3 -m cloud_preflight.bench`:
+- Repository instruction/skill cases matched before -> after: `6 / 12 -> 12 / 12` (`agent_instructions_eval_ms: 0.948 ms`, `124 / 124` pytest suite passing in `1.97s`)
+
+```bash
+python3 -m cloud_preflight.cli audit-agent-instructions skills/cloud-workspace-preflight/SKILL.md --repo-root .
+```
+
+### Limits
+- Checks markdown structure, trigger/safety markers, line budget, and local file links statically without invoking a live LLM judge or executing shell commands inside the target file.
+- Multi-file `@import` transclusion trees across nested monorepo subdirectories are not resolved recursively yet.
