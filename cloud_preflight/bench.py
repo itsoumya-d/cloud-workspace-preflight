@@ -17,6 +17,7 @@ from .gitops_k8s import audit_gitops_infra
 from .media_inference import audit_media_inference
 from .preflight import audit_workspace
 from .service_preflight import audit_dockerfile_service
+from .service_standards import audit_service_standards
 from .snowflake_dbt import audit_snowflake_dbt
 from .verify_repair import repair_and_verify
 
@@ -547,5 +548,46 @@ def run_snowflake_dbt_benchmark(iterations: int = 100) -> dict[str, object]:
     }
 
 
+FLAWED_SERVICE_STANDARDS_BUNDLE = {
+    "reviewPolicy": {"minApprovals": 1, "codeownersRequired": False, "adrRequired": False, "runbookUpdated": False},
+    "ledger": {"usesIntegerMinorUnits": False, "debitsEqualCredits": False, "entriesMinorUnits": [500, -450]},
+    "messaging": {"idempotencyKeyRequired": False, "eventDrivenVersioned": False},
+    "api": {"versioningScheme": "none", "schemaContractValidated": False, "timeoutBudgetMs": 60000, "leakStackTrace": True},
+    "delivery": {"ciRequiredChecksPassed": False, "unitTestsCount": 3, "integrationTestsCount": 0, "doraMetricsTracked": False},
+    "aiGovernance": {"humanReviewRequired": False, "secretsRedacted": False, "evalOrTestGateRequired": False},
+    "observability": {"structuredLoggingEnabled": False, "tracingEnabled": False, "postIncidentReviewRequired": False, "slosDefined": False},
+}
+HARDENED_SERVICE_STANDARDS_BUNDLE = {
+    "reviewPolicy": {"minApprovals": 2, "codeownersRequired": True, "adrRequired": True, "runbookUpdated": True},
+    "ledger": {"usesIntegerMinorUnits": True, "debitsEqualCredits": True, "entriesMinorUnits": [25000, -25000]},
+    "messaging": {"idempotencyKeyRequired": True, "eventDrivenVersioned": True},
+    "api": {"versioningScheme": "semver", "schemaContractValidated": True, "timeoutBudgetMs": 5000, "leakStackTrace": False},
+    "delivery": {"ciRequiredChecksPassed": True, "unitTestsCount": 24, "integrationTestsCount": 6, "doraMetricsTracked": True},
+    "aiGovernance": {"humanReviewRequired": True, "secretsRedacted": True, "evalOrTestGateRequired": True},
+    "observability": {"structuredLoggingEnabled": True, "tracingEnabled": True, "postIncidentReviewRequired": True, "slosDefined": True},
+}
+
+
+def run_service_standards_benchmark(iterations: int = 100) -> dict[str, object]:
+    """Measure service engineering, DORA CI/CD, and AI governance controls caught before vs. after."""
+    flawed = audit_service_standards(FLAWED_SERVICE_STANDARDS_BUNDLE, target_name="flawed-std")
+    hardened = audit_service_standards(HARDENED_SERVICE_STANDARDS_BUNDLE, target_name="hardened-std")
+    latencies: list[float] = []
+    for _ in range(iterations):
+        t0 = time.perf_counter()
+        audit_service_standards(HARDENED_SERVICE_STANDARDS_BUNDLE, target_name="bench-std")
+        latencies.append((time.perf_counter() - t0) * 1000.0)
+    latencies.sort()
+    p95_ms = round(latencies[max(0, int(0.95 * len(latencies)) - 1)], 3)
+    return {
+        "before_service_standards_controls_caught": 0,
+        "after_service_standards_controls_caught": flawed.failed_count,
+        "total_service_standards_controls": flawed.evaluated_rules_count,
+        "flawed_service_standards_score": flawed.score,
+        "hardened_service_standards_score": hardened.score,
+        "service_standards_p95_ms": p95_ms,
+    }
+
+
 if __name__ == "__main__":
-    print(json.dumps({**run_benchmark(), **run_service_benchmark(), **run_azure_benchmark(), **run_verify_repair_benchmark(), **run_gitops_benchmark(), **run_capacity_benchmark(), **run_ai_platform_benchmark(), **run_warehouse_benchmark(), **run_media_inference_benchmark(), **run_aws_landing_zone_benchmark(), **run_api_gateway_qa_benchmark(), **run_conversational_ai_benchmark(), **run_cloud_governance_benchmark(), **run_snowflake_dbt_benchmark()}, indent=2))
+    print(json.dumps({**run_benchmark(), **run_service_benchmark(), **run_azure_benchmark(), **run_verify_repair_benchmark(), **run_gitops_benchmark(), **run_capacity_benchmark(), **run_ai_platform_benchmark(), **run_warehouse_benchmark(), **run_media_inference_benchmark(), **run_aws_landing_zone_benchmark(), **run_api_gateway_qa_benchmark(), **run_conversational_ai_benchmark(), **run_cloud_governance_benchmark(), **run_snowflake_dbt_benchmark(), **run_service_standards_benchmark()}, indent=2))

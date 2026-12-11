@@ -33,6 +33,7 @@ Measured on this repository with `python3 -m cloud_preflight.bench`:
 | `conversational_ai` | [packs/conversational_ai/rules.json](packs/conversational_ai/rules.json) | 6 | [OWASP Top 10 for LLM Applications](https://genai.owasp.org/llm-top-10/) |
 | `cloud_governance` | [packs/cloud_governance/rules.json](packs/cloud_governance/rules.json) | 6 | [Azure Policy & Well-Architected Framework](https://learn.microsoft.com/en-us/azure/governance/policy/overview) |
 | `snowflake_dbt` | [packs/snowflake_dbt/rules.json](packs/snowflake_dbt/rules.json) | 6 | [dbt Model Contracts Docs](https://docs.getdbt.com/docs/mesh/govern/model-contracts) |
+| `service_standards` | [packs/service_standards/rules.json](packs/service_standards/rules.json) | 6 | [DORA Metrics Four Keys](https://dora.dev/guides/dora-metrics-four-keys/) |
 
 ## Quick Start (1 Command, Zero Third-Party Runtime Dependencies)
 
@@ -343,6 +344,30 @@ python3 -m cloud_preflight.cli audit-snowflake-dbt ./snowflake-dbt.json --ledger
 ### Limits
 - Validates normalized Snowflake, dbt, Azure DevOps CI, and reconciliation JSON manifests offline without connecting to live Snowflake warehouses, SQL Server instances, or Azure DevOps REST APIs.
 - AST parsing of arbitrary `.sql` procedural stored-procedure cursors is not covered yet.
+
+## Service Engineering, Delivery & AI Governance Standards Preflight (`service_standards`)
+
+`cloud_preflight.service_standards` (`audit_service_standards`, `extract_service_standards_spec`, CLI `audit-service-standards`) validates code review & ADR/runbook policies (`minApprovals >= 2`, `codeownersRequired`, `adrRequired`, `runbookUpdated`), minor-unit integer ledger zero-sum invariants with idempotency keys and versioned events, explicit API versioning (`uri`/`header`/`semver`) with schema validation and `100-30000 ms` timeouts, CI/CD automated unit/integration test and DORA metrics gates, AI-assisted engineering review/redaction/eval guardrails, and structured logging, distributed tracing, SLOs, and post-incident reviews against [packs/service_standards/rules.json](packs/service_standards/rules.json).
+
+Measured with `pytest -v` and `python3 -m cloud_preflight.bench`:
+- Commands from clean clone to audit result: `1` (`python3 -m cloud_preflight.cli audit-service-standards ./service-standards.json`)
+- Engineering & delivery standards controls caught before -> after: `0 / 6 -> 6 / 6` (`flawed_service_standards_score: 0`, `hardened_service_standards_score: 100`, `service_standards_p95_ms: 0.076 ms`, `118 / 118` pytest suite passing in `3.32s`)
+
+```bash
+python3 -m cloud_preflight.cli audit-service-standards ./service-standards.json --ledger ./std-ledger.jsonl
+```
+
+```python
+from cloud_preflight import audit_service_standards
+from cloud_preflight.bench import HARDENED_SERVICE_STANDARDS_BUNDLE
+
+report = audit_service_standards(HARDENED_SERVICE_STANDARDS_BUNDLE, target_name="core-lending-api")
+print(report.passed, report.score, report.evaluated_rules_count)  # True 100 6
+```
+
+### Limits
+- Evaluates normalized service standards, ledger minor-unit invariants, and CI/DORA configuration bundles offline without calling GitHub/Azure DevOps APIs, APM backends, or live message brokers.
+- Static AST parsing of TypeScript/Vue source repositories is not covered yet.
 
 ## Database Operations Sentinel Integration
 

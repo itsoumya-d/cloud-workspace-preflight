@@ -1,0 +1,66 @@
+{
+  "pack": "service_standards",
+  "version": "1.0.0",
+  "rules": [
+    {
+      "id": "ESTD-001",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "review_adr_standards_enforced",
+      "message": "Code review policy must require >= 2 approvals, CODEOWNERS enforcement, Architecture Decision Records (ADRs), and up-to-date operational runbooks.",
+      "remediation": "Require at least 2 PR approvals, enable CODEOWNERS checks, mandate signed ADRs for architectural changes, and link current runbooks.",
+      "source_url": "https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/"
+    },
+    {
+      "id": "ESTD-002",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "ledger_idempotency_verified",
+      "message": "Transactional services must represent ledger amounts in integer minor units with debits equal to credits, idempotency keys enforced, and versioned event contracts.",
+      "remediation": "Use integer minor units for monetary amounts, enforce zero-sum debit/credit invariants, require idempotency keys on writes, and version emitted events.",
+      "source_url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/idempotent-consumer"
+    },
+    {
+      "id": "ESTD-003",
+      "severity": "high",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "api_versioning_contract_safe",
+      "message": "Service APIs must declare an explicit versioning scheme (uri, header, or semver), validate request/response schemas, bound request timeouts (100-30000 ms), and never leak stack traces.",
+      "remediation": "Specify api.versioningScheme (uri/header/semver), enable contract schema validation, set timeoutBudgetMs within 100-30000 ms, and set leakStackTrace to false.",
+      "source_url": "https://spec.openapis.org/oas/latest.html"
+    },
+    {
+      "id": "ESTD-004",
+      "severity": "high",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "cicd_dora_testing_enforced",
+      "message": "CI/CD delivery pipelines must pass required checks, run automated unit (>= 10) and integration (>= 2) suites on every PR, and track DORA metrics.",
+      "remediation": "Gate merges on CI required checks with >= 10 unit tests and >= 2 integration tests, and emit DORA deployment frequency and change-failure metrics.",
+      "source_url": "https://dora.dev/guides/dora-metrics-four-keys/"
+    },
+    {
+      "id": "ESTD-005",
+      "severity": "high",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "ai_assisted_dev_governed",
+      "message": "AI-assisted engineering workflows must enforce human code review, secret/PII redaction before prompting, and automated test or eval gates before merge.",
+      "remediation": "Require human reviewer sign-off, prompt secret/PII redaction, and automated test/eval gates for all AI-assisted code changes.",
+      "source_url": "https://genai.owasp.org/llm-top-10/"
+    },
+    {
+      "id": "ESTD-006",
+      "severity": "medium",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "observability_post_incident_ready",
+      "message": "Production services must emit structured JSON logs and distributed traces, define service-level objectives, and require written post-incident reviews for major outages.",
+      "remediation": "Enable structured logging, distributed tracing, defined SLOs, and mandatory blameless post-incident reviews.",
+      "source_url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+    }
+  ]
+}
