@@ -19,6 +19,7 @@ from .gitops_k8s import audit_gitops_infra
 from .media_inference import audit_media_inference
 from .preflight import DEFAULT_PACKS_DIR, PreflightConfigError, audit_workspace, load_rule_pack, load_workspace_spec
 from .service_preflight import audit_dockerfile_service
+from .snowflake_dbt import audit_snowflake_dbt
 from .verify_repair import repair_and_verify
 
 
@@ -121,6 +122,12 @@ def main(argv: list[str] | None = None) -> int:
     cg_cmd.add_argument("--min-score", type=int, default=80, help="Minimum passing compliance score (0-100)")
     cg_cmd.add_argument("--ledger", type=Path, default=None, help="Optional JSONL audit ledger path")
 
+    sb_cmd = sub.add_parser("audit-snowflake-dbt", help="Audit a Snowflake + dbt migration and CI/CD bundle against snowflake_dbt")
+    sb_cmd.add_argument("bundle", type=Path, help="Path to Snowflake/dbt bundle JSON")
+    sb_cmd.add_argument("--pack", action="append", dest="packs", default=None, help="Optional pack list (defaults to snowflake_dbt)")
+    sb_cmd.add_argument("--min-score", type=int, default=80, help="Minimum passing compliance score (0-100)")
+    sb_cmd.add_argument("--ledger", type=Path, default=None, help="Optional JSONL audit ledger path")
+
     args = parser.parse_args(argv)
     try:
         if args.command == "list-packs":
@@ -167,6 +174,9 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "audit-cloud-governance":
             bundle = load_workspace_spec(args.bundle)
             report = audit_cloud_governance(bundle, target_name=args.bundle.name, packs=args.packs, min_score=args.min_score)
+        elif args.command == "audit-snowflake-dbt":
+            bundle = load_workspace_spec(args.bundle)
+            report = audit_snowflake_dbt(bundle, target_name=args.bundle.name, packs=args.packs, min_score=args.min_score)
         else:
             spec = load_workspace_spec(args.manifest)
             report = audit_workspace(

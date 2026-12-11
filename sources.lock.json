@@ -61,6 +61,10 @@
     "cloud_governance": {
       "file": "packs/cloud_governance/rules.json",
       "source_url": "https://learn.microsoft.com/en-us/azure/governance/policy/overview"
+    },
+    "snowflake_dbt": {
+      "file": "packs/snowflake_dbt/rules.json",
+      "source_url": "https://docs.getdbt.com/docs/mesh/govern/model-contracts"
     }
   }
 }
