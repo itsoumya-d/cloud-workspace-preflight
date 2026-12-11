@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import time
 
+from .agent_instructions import audit_agent_instructions, evaluate_agent_instructions_suite
 from .ai_platform import audit_ai_platform
 from .api_gateway_qa import audit_api_gateway_qa
 from .aws_landing_zone import audit_aws_landing_zone
@@ -589,5 +590,16 @@ def run_service_standards_benchmark(iterations: int = 100) -> dict[str, object]:
     }
 
 
+def run_agent_instructions_benchmark() -> dict[str, object]:
+    """Measure repository agent instructions & SKILL.md eval accuracy before vs. after preflight."""
+    res = evaluate_agent_instructions_suite()
+    return {
+        "before_agent_instructions_matched": res["baseline_matched"],
+        "after_agent_instructions_matched": res["guarded_matched"],
+        "total_agent_instructions_cases": res["total_cases"],
+        "agent_instructions_eval_ms": res["elapsed_ms"],
+    }
+
+
 if __name__ == "__main__":
-    print(json.dumps({**run_benchmark(), **run_service_benchmark(), **run_azure_benchmark(), **run_verify_repair_benchmark(), **run_gitops_benchmark(), **run_capacity_benchmark(), **run_ai_platform_benchmark(), **run_warehouse_benchmark(), **run_media_inference_benchmark(), **run_aws_landing_zone_benchmark(), **run_api_gateway_qa_benchmark(), **run_conversational_ai_benchmark(), **run_cloud_governance_benchmark(), **run_snowflake_dbt_benchmark(), **run_service_standards_benchmark()}, indent=2))
+    print(json.dumps({**run_benchmark(), **run_service_benchmark(), **run_azure_benchmark(), **run_verify_repair_benchmark(), **run_gitops_benchmark(), **run_capacity_benchmark(), **run_ai_platform_benchmark(), **run_warehouse_benchmark(), **run_media_inference_benchmark(), **run_aws_landing_zone_benchmark(), **run_api_gateway_qa_benchmark(), **run_conversational_ai_benchmark(), **run_cloud_governance_benchmark(), **run_snowflake_dbt_benchmark(), **run_service_standards_benchmark(), **run_agent_instructions_benchmark()}, indent=2))

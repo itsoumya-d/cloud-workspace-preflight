@@ -1,0 +1,66 @@
+{
+  "pack": "agent_instructions",
+  "version": "1.0.0",
+  "rules": [
+    {
+      "id": "AINST-001",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "frontmatter_and_triggers_valid",
+      "message": "Agent skill/instruction doc must declare valid metadata (name and description), explicit When-to-Use triggers, and scope boundaries.",
+      "remediation": "Add YAML frontmatter with non-empty name/description plus a When to Use section with clear scope boundaries.",
+      "source_url": "https://docs.anthropic.com/en/docs/claude-code/memory"
+    },
+    {
+      "id": "AINST-002",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "verification_commands_present",
+      "message": "Agent instructions must define runnable verification commands (tests, linter, benchmark) and expected passing outcomes.",
+      "remediation": "Document at least one concrete runnable verification command (e.g., pytest, go test) and its expected pass signal.",
+      "source_url": "https://docs.anthropic.com/en/docs/claude-code/best-practices"
+    },
+    {
+      "id": "AINST-003",
+      "severity": "critical",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "human_approval_and_safety_enforced",
+      "message": "Instructions must enforce human approval before destructive or cluster changes and forbid hook-bypass or credential leakage.",
+      "remediation": "Require explicit human approval before destructive edits, remove --no-verify/--force bypasses, and forbid plaintext secrets.",
+      "source_url": "https://genai.owasp.org/llm-top-10/"
+    },
+    {
+      "id": "AINST-004",
+      "severity": "critical",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "no_conflicting_or_vague_directives",
+      "message": "Instructions must contain zero conflicting policies or unbounded vague directives without measurable acceptance criteria.",
+      "remediation": "Resolve contradictory rules and replace open-ended heuristics with deterministic checks and acceptance criteria.",
+      "source_url": "https://docs.anthropic.com/en/docs/claude-code/best-practices"
+    },
+    {
+      "id": "AINST-005",
+      "severity": "critical",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "referenced_paths_and_steps_complete",
+      "message": "Instructions must define at least 2 ordered steps and zero broken local repository path references.",
+      "remediation": "Add ordered numbered workflow steps (>= 2) and fix or remove any nonexistent local file references.",
+      "source_url": "https://docs.anthropic.com/en/docs/claude-code/memory"
+    },
+    {
+      "id": "AINST-006",
+      "severity": "medium",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "context_line_budget_bounded",
+      "message": "Agent instruction/skill document must stay concise (5 to 400 lines) to avoid context window bloat and stale rules.",
+      "remediation": "Split oversized instruction files so each always-loaded or skill file stays within 400 lines.",
+      "source_url": "https://docs.anthropic.com/en/docs/claude-code/memory"
+    }
+  ]
+}
