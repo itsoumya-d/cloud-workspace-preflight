@@ -1,0 +1,66 @@
+{
+  "pack": "snowflake_dbt",
+  "version": "1.0.0",
+  "rules": [
+    {
+      "id": "SDBT-001",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "snowflake_model_contracts_valid",
+      "message": "Snowflake/dbt models must cover staging and mart layers with target warehouse metadata, upstream dependsOn on non-staging models, and clusterBy keys for tables >= 10M estimated rows.",
+      "remediation": "Define staging and mart models with non-empty database/schema/warehouse, upstream dependsOn, and clusterBy on >= 10M row tables.",
+      "source_url": "https://docs.snowflake.com/en/user-guide/tables-clustering-keys"
+    },
+    {
+      "id": "SDBT-002",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "dbt_tests_and_contracts_enforced",
+      "message": "Every dbt model must declare a primaryKey with unique and not_null schema tests, and mart models must enforce model contracts.",
+      "remediation": "Add unique and not_null tests matching primaryKey on every model and set contractEnforced: true on all mart models.",
+      "source_url": "https://docs.getdbt.com/docs/mesh/govern/model-contracts"
+    },
+    {
+      "id": "SDBT-003",
+      "severity": "critical",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "legacy_sql_migration_verified",
+      "message": "Legacy SQL Server workloads migrating to Snowflake/dbt must resolve all T-SQL dialect patterns and satisfy exact row conservation (rowsIn > 0, rowsIn == rowsOut + rowsRejected) with aggregate delta <= tolerance.",
+      "remediation": "Eliminate remaining T-SQL dialect patterns and reconcile rowsIn == rowsOut + rowsRejected within tolerance.",
+      "source_url": "https://docs.snowflake.com/en/migrations/snowconvert-docs/translation-references/sql-server/overview"
+    },
+    {
+      "id": "SDBT-004",
+      "severity": "high",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "azure_devops_cicd_gated",
+      "message": "dbt/Snowflake repositories must gate PRs via Azure DevOps or GitHub Actions with SQL linting, automated dbt test execution, and protected main branches.",
+      "remediation": "Configure azure_devops or github_actions CI with sqlLintEnabled, dbtTestOnPr, and branchProtection set to true.",
+      "source_url": "https://learn.microsoft.com/en-us/azure/devops/pipelines/get-started/what-is-azure-pipelines"
+    },
+    {
+      "id": "SDBT-005",
+      "severity": "high",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "reusable_pipeline_observability_ready",
+      "message": "Production data pipelines must monitor source freshness (0 < warnHours <= errorHours <= 24), alert on run failures, and publish model lineage docs.",
+      "remediation": "Set bounded sourceFreshnessWarnHours/ErrorHours <= 24, enable runResultsAlerting, and set lineageDocsPublished: true.",
+      "source_url": "https://docs.getdbt.com/docs/build/sources#source-data-freshness"
+    },
+    {
+      "id": "SDBT-006",
+      "severity": "medium",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "warehouse_cost_and_rbac_guarded",
+      "message": "Snowflake warehouses must enforce least-privilege RBAC, auto-suspend between 60 and 600 seconds, resource monitors, and PII column masking.",
+      "remediation": "Enable roleBasedAccess, set autoSuspendSeconds between 60 and 600, enable resourceMonitorEnabled, and enable piiColumnMasking.",
+      "source_url": "https://docs.snowflake.com/en/user-guide/cost-controlling"
+    }
+  ]
+}

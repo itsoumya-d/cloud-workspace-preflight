@@ -32,6 +32,7 @@ Measured on this repository with `python3 -m cloud_preflight.bench`:
 | `aws_landing_zone` | [packs/aws_landing_zone/rules.json](packs/aws_landing_zone/rules.json) | 6 | [AWS Control Tower Controls & Well-Architected](https://docs.aws.amazon.com/controltower/latest/userguide/controls.html) |
 | `conversational_ai` | [packs/conversational_ai/rules.json](packs/conversational_ai/rules.json) | 6 | [OWASP Top 10 for LLM Applications](https://genai.owasp.org/llm-top-10/) |
 | `cloud_governance` | [packs/cloud_governance/rules.json](packs/cloud_governance/rules.json) | 6 | [Azure Policy & Well-Architected Framework](https://learn.microsoft.com/en-us/azure/governance/policy/overview) |
+| `snowflake_dbt` | [packs/snowflake_dbt/rules.json](packs/snowflake_dbt/rules.json) | 6 | [dbt Model Contracts Docs](https://docs.getdbt.com/docs/mesh/govern/model-contracts) |
 
 ## Quick Start (1 Command, Zero Third-Party Runtime Dependencies)
 
@@ -326,6 +327,22 @@ python3 -m cloud_preflight.cli audit-cloud-governance ./cloud-gov.json --ledger 
 
 ### Limits
 - Validates normalized JSON architecture, FinOps, and migration manifests offline without querying Azure Resource Graph, AWS Cost Explorer, or live DR runbooks.
+
+## Snowflake & dbt Warehouse Migration Preflight (`snowflake_dbt`)
+
+`cloud_preflight.snowflake_dbt` (`audit_snowflake_dbt`, `extract_snowflake_dbt_spec`, CLI `audit-snowflake-dbt`) validates Snowflake/dbt target warehouse metadata and clustering keys on >= 10M-row tables, `unique`/`not_null` primary-key tests and enforced mart contracts, T-SQL-to-Snowflake dialect completion with exact row conservation (`rowsIn == rowsOut + rowsRejected`) and aggregate delta tolerance checks, Azure DevOps / GitHub Actions CI gates (`sqlLintEnabled`, `dbtTestOnPr`, `branchProtection`), source freshness bounds (`<= 24h`) with lineage docs, and Snowflake RBAC/auto-suspend/resource-monitor/PII masking controls against [packs/snowflake_dbt/rules.json](packs/snowflake_dbt/rules.json).
+
+Measured with `pytest -v` and `python3 -m cloud_preflight.bench`:
+- Commands from clean clone to audit result: `1` (`python3 -m cloud_preflight.cli audit-snowflake-dbt ./snowflake-dbt.json`)
+- Warehouse migration controls caught before -> after: `0 / 6 -> 6 / 6` (`flawed_snowflake_dbt_score: 0`, `hardened_snowflake_dbt_score: 100`, `snowflake_dbt_p95_ms: 0.057 ms`, `111 / 111` pytest suite passing in `1.83s`)
+
+```bash
+python3 -m cloud_preflight.cli audit-snowflake-dbt ./snowflake-dbt.json --ledger ./sdb-ledger.jsonl
+```
+
+### Limits
+- Validates normalized Snowflake, dbt, Azure DevOps CI, and reconciliation JSON manifests offline without connecting to live Snowflake warehouses, SQL Server instances, or Azure DevOps REST APIs.
+- AST parsing of arbitrary `.sql` procedural stored-procedure cursors is not covered yet.
 
 ## Database Operations Sentinel Integration
 

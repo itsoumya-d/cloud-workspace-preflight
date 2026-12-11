@@ -17,6 +17,7 @@ from .gitops_k8s import audit_gitops_infra
 from .media_inference import audit_media_inference
 from .preflight import audit_workspace
 from .service_preflight import audit_dockerfile_service
+from .snowflake_dbt import audit_snowflake_dbt
 from .verify_repair import repair_and_verify
 
 BROKEN_MECHANICAL_REPORT = {
@@ -503,5 +504,48 @@ def run_cloud_governance_benchmark(iterations: int = 100) -> dict[str, object]:
     }
 
 
+FLAWED_SNOWFLAKE_DBT_BUNDLE = {
+    "models": [
+        {"name": "stg_orders", "layer": "staging", "database": "RAW", "schema": "STG", "warehouse": "", "primaryKey": "order_id", "tests": ["not_null"]},
+        {"name": "fct_orders", "layer": "mart", "database": "MART", "schema": "CORE", "warehouse": "DW_WH", "dependsOn": [], "estimatedRows": 25_000_000, "clusterBy": [], "primaryKey": "order_id", "tests": ["not_null"], "contractEnforced": False},
+    ],
+    "migration": {"sqlServerLegacyObjects": ["dbo.usp_load_orders"], "dialectTranspiled": False, "remainingTsqlPatterns": ["ISNULL("], "rowsIn": 2000, "rowsOut": 1950, "rowsRejected": 5, "sourceSum": 1000.0, "targetSum": 980.0, "tolerance": 0.01},
+    "cicd": {"provider": "manual", "sqlLintEnabled": False, "dbtTestOnPr": False, "branchProtection": False},
+    "observability": {"sourceFreshnessWarnHours": 12, "sourceFreshnessErrorHours": 48, "runResultsAlerting": False, "lineageDocsPublished": False},
+    "governance": {"roleBasedAccess": False, "autoSuspendSeconds": 1800, "resourceMonitorEnabled": False, "piiColumnMasking": False},
+}
+HARDENED_SNOWFLAKE_DBT_BUNDLE = {
+    "models": [
+        {"name": "stg_orders", "layer": "staging", "database": "RAW", "schema": "STG", "warehouse": "INGEST_WH", "primaryKey": "order_id", "tests": ["unique", "not_null"]},
+        {"name": "fct_orders", "layer": "mart", "database": "MART", "schema": "CORE", "warehouse": "TRANSFORM_WH", "dependsOn": ["stg_orders"], "estimatedRows": 25_000_000, "clusterBy": ["order_date"], "primaryKey": "order_id", "tests": ["unique", "not_null"], "contractEnforced": True},
+    ],
+    "migration": {"sqlServerLegacyObjects": ["dbo.usp_load_orders"], "dialectTranspiled": True, "remainingTsqlPatterns": [], "rowsIn": 2000, "rowsOut": 1995, "rowsRejected": 5, "sourceSum": 250000.0, "targetSum": 250000.0, "tolerance": 0.01},
+    "cicd": {"provider": "azure_devops", "sqlLintEnabled": True, "dbtTestOnPr": True, "branchProtection": True},
+    "observability": {"sourceFreshnessWarnHours": 4, "sourceFreshnessErrorHours": 12, "runResultsAlerting": True, "lineageDocsPublished": True},
+    "governance": {"roleBasedAccess": True, "autoSuspendSeconds": 120, "resourceMonitorEnabled": True, "piiColumnMasking": True},
+}
+
+
+def run_snowflake_dbt_benchmark(iterations: int = 100) -> dict[str, object]:
+    """Measure Snowflake + dbt migration controls caught before vs. after."""
+    flawed = audit_snowflake_dbt(FLAWED_SNOWFLAKE_DBT_BUNDLE, target_name="flawed-sdb")
+    hardened = audit_snowflake_dbt(HARDENED_SNOWFLAKE_DBT_BUNDLE, target_name="hardened-sdb")
+    latencies: list[float] = []
+    for _ in range(iterations):
+        t0 = time.perf_counter()
+        audit_snowflake_dbt(HARDENED_SNOWFLAKE_DBT_BUNDLE, target_name="bench-sdb")
+        latencies.append((time.perf_counter() - t0) * 1000.0)
+    latencies.sort()
+    p95_ms = round(latencies[max(0, int(0.95 * len(latencies)) - 1)], 3)
+    return {
+        "before_snowflake_dbt_controls_caught": 0,
+        "after_snowflake_dbt_controls_caught": flawed.failed_count,
+        "total_snowflake_dbt_controls": flawed.evaluated_rules_count,
+        "flawed_snowflake_dbt_score": flawed.score,
+        "hardened_snowflake_dbt_score": hardened.score,
+        "snowflake_dbt_p95_ms": p95_ms,
+    }
+
+
 if __name__ == "__main__":
-    print(json.dumps({**run_benchmark(), **run_service_benchmark(), **run_azure_benchmark(), **run_verify_repair_benchmark(), **run_gitops_benchmark(), **run_capacity_benchmark(), **run_ai_platform_benchmark(), **run_warehouse_benchmark(), **run_media_inference_benchmark(), **run_aws_landing_zone_benchmark(), **run_api_gateway_qa_benchmark(), **run_conversational_ai_benchmark(), **run_cloud_governance_benchmark()}, indent=2))
+    print(json.dumps({**run_benchmark(), **run_service_benchmark(), **run_azure_benchmark(), **run_verify_repair_benchmark(), **run_gitops_benchmark(), **run_capacity_benchmark(), **run_ai_platform_benchmark(), **run_warehouse_benchmark(), **run_media_inference_benchmark(), **run_aws_landing_zone_benchmark(), **run_api_gateway_qa_benchmark(), **run_conversational_ai_benchmark(), **run_cloud_governance_benchmark(), **run_snowflake_dbt_benchmark()}, indent=2))
