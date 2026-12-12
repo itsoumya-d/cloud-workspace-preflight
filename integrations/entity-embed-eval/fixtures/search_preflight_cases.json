@@ -1,0 +1,87 @@
+{
+  "cases": [
+    {
+      "case_id": "hardened-cloud-and-aligned-retrieval",
+      "target_name": "rag-search-prod",
+      "expected_exit": 0,
+      "packs": ["aws", "docker", "privacy"],
+      "threshold": 0.35,
+      "min_recall": 0.80,
+      "min_f1": 0.80,
+      "workspace_manifest": {
+        "iam_actions": ["s3:GetObject"],
+        "ebs_encrypted": true,
+        "imdsv2_required": true,
+        "base_image_tag": "python:3.11-slim",
+        "non_root_user_configured": true,
+        "healthcheck_endpoint_defined": true,
+        "cors_allow_origins": "https://app.example.com",
+        "pii_redaction_enabled": true,
+        "tls_in_transit_enforced": true,
+        "data_retention_days": 30,
+        "consent_opt_out_supported": true
+      },
+      "relevance_pairs": [
+        {"entity_a": {"id": "q1", "text": "gpu inference timeout retry", "tags": ["serving"]}, "entity_b": {"id": "d1", "text": "gpu inference timeout retry policy", "tags": ["serving"]}, "is_relevant": true, "category": "serving"},
+        {"entity_a": {"id": "q2", "text": "kubernetes hpa autoscaling pod", "tags": ["k8s"]}, "entity_b": {"id": "d2", "text": "kubernetes hpa autoscaling pod limits", "tags": ["k8s"]}, "is_relevant": true, "category": "k8s"},
+        {"entity_a": {"id": "q3", "text": "embedding calibration drift threshold", "tags": ["eval"]}, "entity_b": {"id": "d3", "text": "embedding calibration drift threshold", "tags": ["eval"]}, "is_relevant": true, "category": "eval"},
+        {"entity_a": {"id": "q4", "text": "sagemaker endpoint latency budget", "tags": ["aws"]}, "entity_b": {"id": "d4", "text": "sagemaker endpoint latency budget", "tags": ["aws"]}, "is_relevant": true, "category": "aws"},
+        {"entity_a": {"id": "q5", "text": "python torch distributed training", "tags": ["ml"]}, "entity_b": {"id": "d5", "text": "python torch distributed training", "tags": ["ml"]}, "is_relevant": true, "category": "ml"},
+        {"entity_a": {"id": "q6", "text": "spark batch etl schema", "tags": ["data"]}, "entity_b": {"id": "d6", "text": "holiday catering dessert menu", "tags": ["food"]}, "is_relevant": false, "category": "negative"}
+      ]
+    },
+    {
+      "case_id": "hardened-cloud-but-degraded-retrieval",
+      "target_name": "rag-search-drifted",
+      "expected_exit": 2,
+      "packs": ["aws", "docker", "privacy"],
+      "threshold": 0.35,
+      "min_recall": 0.80,
+      "min_f1": 0.80,
+      "workspace_manifest": {
+        "iam_actions": ["s3:GetObject"],
+        "ebs_encrypted": true,
+        "imdsv2_required": true,
+        "base_image_tag": "python:3.11-slim",
+        "non_root_user_configured": true,
+        "healthcheck_endpoint_defined": true,
+        "cors_allow_origins": "https://app.example.com",
+        "pii_redaction_enabled": true,
+        "tls_in_transit_enforced": true,
+        "data_retention_days": 30,
+        "consent_opt_out_supported": true
+      },
+      "relevance_pairs": [
+        {"entity_a": {"id": "q1", "text": "gpu inference timeout", "tags": ["serving"]}, "entity_b": {"id": "d1", "text": "unrelated billing archive", "tags": ["finance"]}, "is_relevant": true, "category": "serving"},
+        {"entity_a": {"id": "q2", "text": "kubernetes hpa autoscaling", "tags": ["k8s"]}, "entity_b": {"id": "d2", "text": "office lease agreement pdf", "tags": ["legal"]}, "is_relevant": true, "category": "k8s"},
+        {"entity_a": {"id": "q3", "text": "embedding drift threshold", "tags": ["eval"]}, "entity_b": {"id": "d3", "text": "embedding drift threshold", "tags": ["eval"]}, "is_relevant": true, "category": "eval"}
+      ]
+    },
+    {
+      "case_id": "unhardened-cloud-with-clean-retrieval",
+      "target_name": "rag-search-legacy-iam",
+      "expected_exit": 2,
+      "packs": ["aws", "docker", "privacy"],
+      "threshold": 0.35,
+      "min_recall": 0.80,
+      "min_f1": 0.80,
+      "workspace_manifest": {
+        "iam_actions": ["s3:*"],
+        "ebs_encrypted": false,
+        "imdsv2_required": false,
+        "base_image_tag": "python:latest",
+        "non_root_user_configured": false,
+        "healthcheck_endpoint_defined": false,
+        "cors_allow_origins": "*",
+        "pii_redaction_enabled": false,
+        "tls_in_transit_enforced": false,
+        "data_retention_days": 3650,
+        "consent_opt_out_supported": false
+      },
+      "relevance_pairs": [
+        {"entity_a": {"id": "q1", "text": "gpu inference timeout retry", "tags": ["serving"]}, "entity_b": {"id": "d1", "text": "gpu inference timeout retry policy", "tags": ["serving"]}, "is_relevant": true, "category": "serving"},
+        {"entity_a": {"id": "q2", "text": "kubernetes hpa autoscaling pod", "tags": ["k8s"]}, "entity_b": {"id": "d2", "text": "kubernetes hpa autoscaling pod limits", "tags": ["k8s"]}, "is_relevant": true, "category": "k8s"}
+      ]
+    }
+  ]
+}

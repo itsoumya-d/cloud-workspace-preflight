@@ -381,6 +381,11 @@ Together, `cloud-workspace-preflight` and `surface-karya` combine multi-cloud AW
 Run the combined example: `python3 integrations/surface-karya/run_example.py --surface-karya-dir ../surface-karya`
 Measured before -> after: `0 / 2 -> 2 / 2` rollout cases matched (`237.32 ms`, `6 / 6` integration tests passing in `0.79s`).
 
+## Combined Workspace + Semantic Retrieval Gate (`entity-embed-eval`)
+Together, `cloud-workspace-preflight` and `entity-embed-eval` gate AI search deployments on both cloud infrastructure security (`audit_workspace`) and calibrated embedding retrieval metrics (`python3 -m entity_embed_eval.cli benchmark`) in [integrations/entity-embed-eval/](integrations/entity-embed-eval/).
+Run the combined example: `python3 integrations/entity-embed-eval/run_example.py --entity-embed-eval-dir ../entity-embed-eval`
+Measured before -> after: workspace-only `2 / 3` (misses degraded RAG recall) -> combined **`3 / 3` cases matched** (`6 / 6` integration tests passing in `tests/test_entity_embed_eval_integration.py`).
+
 ## Agent Instructions & Skill Quality Preflight (`agent_instructions`)
 
 `cloud_preflight.agent_instructions` (`audit_agent_instructions`, `audit_agent_instruction_file`, `evaluate_agent_instructions_suite`, CLI `audit-agent-instructions`) validates repository coding-agent instructions (`AGENTS.md`, `CLAUDE.md`, `SKILL.md`) and normalized skill manifests against [packs/agent_instructions/rules.json](packs/agent_instructions/rules.json): YAML frontmatter (`name` + `description`), explicit trigger/scope boundaries, runnable verification commands with expected outcomes, human-approval and no-bypass safety rules (`--no-verify`/`--force`), conflict/ambiguity checks, ordered workflow steps with live local link verification, and a `<= 400` line context budget.
