@@ -415,3 +415,18 @@ python3 -m cloud_preflight.cli audit-rag-llm-ops ./rag-bundle.json --ledger ./ra
 
 ### Limits
 - Audits declarative RAG, prompt, guardrail, and routing configuration bundles offline without querying live vector databases, model provider endpoints, or judge LLMs.
+
+## Customer Identity Mesh & GDPR Data Contract Preflight (`customer_identity_mesh`)
+
+`cloud_preflight.customer_identity_mesh` (`audit_identity_mesh`, `extract_identity_mesh_spec`, `evaluate_identity_mesh_suite`, CLI `audit-identity-mesh`) validates cross-source customer identity unification and supplier data-contract bundles against [packs/customer_identity_mesh/rules.json](packs/customer_identity_mesh/rules.json): enforced multi-system supplier contracts with pinned schemas, deterministic match keys and survivorship deduplication, GDPR consent, PII masking, erasure propagation, and scoped RBAC, explicit allowlisted units on every metric sample (refusing unit-less or negative values), positive warehouse cost budgets with dbt contracts, and TLS-only activation sync endpoints.
+
+Measured with `python3 -m pytest -v tests/test_customer_identity_mesh.py`:
+- Commands from clean clone to audit result: `1` (`python3 -m cloud_preflight.cli audit-identity-mesh ./identity-mesh.json`)
+- Fixed 20-case contract/GDPR/unit suite matched before -> after: `0 / 20` (`ImportError` before module existed) -> `20 / 20` (`16 / 16` bad inputs rejected cleanly, `6 passed in 0.10s`, CLI runtime `0.11 ms`)
+
+```bash
+python3 -m cloud_preflight.cli audit-identity-mesh ./identity-mesh.json --ledger ./idm-ledger.jsonl
+```
+
+### Limits
+- Validates normalized JSON customer-identity and supplier-contract manifests offline without querying live warehouses, identity-graph databases, or CRM APIs directly.

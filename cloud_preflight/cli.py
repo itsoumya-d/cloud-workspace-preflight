@@ -15,6 +15,7 @@ from .azure_deploy import audit_azure_deployment
 from .capacity_preflight import audit_capacity
 from .cloud_governance import audit_cloud_governance
 from .conversational_ai import audit_conversational_ai
+from .customer_identity_mesh import audit_identity_mesh
 from .dataform_warehouse import audit_warehouse_transform
 from .gitops_k8s import audit_gitops_infra
 from .media_inference import audit_media_inference
@@ -150,6 +151,12 @@ def main(argv: list[str] | None = None) -> int:
     rl_cmd.add_argument("--min-score", type=int, default=80, help="Minimum passing compliance score (0-100)")
     rl_cmd.add_argument("--ledger", type=Path, default=None, help="Optional JSONL audit ledger path")
 
+    idm_cmd = sub.add_parser("audit-identity-mesh", help="Audit cross-source customer identity unification and supplier data contracts against customer_identity_mesh")
+    idm_cmd.add_argument("bundle", type=Path, help="Path to customer identity mesh bundle JSON")
+    idm_cmd.add_argument("--pack", action="append", dest="packs", default=None, help="Optional pack list (defaults to customer_identity_mesh)")
+    idm_cmd.add_argument("--min-score", type=int, default=80, help="Minimum passing compliance score (0-100)")
+    idm_cmd.add_argument("--ledger", type=Path, default=None, help="Optional JSONL audit ledger path")
+
     args = parser.parse_args(argv)
     try:
         if args.command == "list-packs":
@@ -211,6 +218,9 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "audit-rag-llm-ops":
             bundle = load_workspace_spec(args.bundle)
             report = audit_rag_llm_ops(bundle, target_name=args.bundle.name, packs=args.packs, min_score=args.min_score)
+        elif args.command == "audit-identity-mesh":
+            bundle = load_workspace_spec(args.bundle)
+            report = audit_identity_mesh(bundle, target_name=args.bundle.name, packs=args.packs, min_score=args.min_score)
         else:
             spec = load_workspace_spec(args.manifest)
             report = audit_workspace(
