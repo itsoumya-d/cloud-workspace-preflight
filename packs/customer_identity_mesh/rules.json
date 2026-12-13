@@ -1,0 +1,67 @@
+{
+  "pack": "customer_identity_mesh",
+  "version": "1.0.0",
+  "rules": [
+    {
+      "id": "IDM-SRC-001",
+      "severity": "critical",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "supplier_contracts_valid",
+      "message": "Multi-source pipelines must declare >= 2 upstream systems, pinned schema version, and enforced supplier data contracts.",
+      "remediation": "Set sources.systems (>= 2 systems), non-empty schemaVersionPinned (not latest), and supplierContractsEnforced = true.",
+      "source_url": "https://docs.getdbt.com/docs/mesh/govern/model-contracts"
+    },
+    {
+      "id": "IDM-DEDUP-001",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "identity_dedup_valid",
+      "message": "Unified customer profile resolution must define matchKeys, source survivorshipOrder, and dedupEnabled = true.",
+      "remediation": "Enable identity.dedupEnabled = true with non-empty matchKeys and ordered survivorshipOrder lists.",
+      "source_url": "https://docs.getdbt.com/docs/mesh/govern/model-contracts"
+    },
+    {
+      "id": "IDM-GDPR-001",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "gdpr_pii_governed",
+      "message": "Customer profile stores must enforce consent checks, PII masking, GDPR erasure propagation, and scoped RBAC.",
+      "remediation": "Set gdprConsentRequired = true, piiMaskingEnabled = true, erasureHonored = true, and non-empty rbacScopedRole.",
+      "source_url": "https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/"
+    },
+    {
+      "id": "IDM-UNIT-001",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "metric_units_explicit",
+      "message": "Every numeric metric sample must carry an explicit non-empty unit inside allowedUnits with finite non-negative values.",
+      "remediation": "Enable metrics.requireExplicitUnits = true and attach valid allowlisted unit names to every sampleMetrics entry.",
+      "source_url": "https://docs.getdbt.com/docs/mesh/govern/model-contracts"
+    },
+    {
+      "id": "IDM-COST-001",
+      "severity": "critical",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "warehouse_contract_and_cost_valid",
+      "message": "Warehouse target must enable dbt contracts and set a positive maxMonthlyCostUsd budget.",
+      "remediation": "Set warehouse.targetPlatform, dbtContractsEnabled = true, and maxMonthlyCostUsd > 0.",
+      "source_url": "https://docs.getdbt.com/docs/mesh/govern/model-contracts"
+    },
+    {
+      "id": "IDM-SYNC-001",
+      "severity": "critical",
+      "weight": 10,
+      "kind": "forbid_substring",
+      "field": "activation_endpoint_urls",
+      "forbidden": "http://",
+      "message": "Customer activation sync endpoints must use TLS (https://) instead of plain http://.",
+      "remediation": "Replace http:// with https:// on warehouse.activationSyncEndpoint.",
+      "source_url": "https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/"
+    }
+  ]
+}

@@ -73,6 +73,10 @@
     "rag_llm_ops": {
       "file": "packs/rag_llm_ops/rules.json",
       "source_url": "https://genai.owasp.org/llm-top-10/"
+    },
+    "customer_identity_mesh": {
+      "file": "packs/customer_identity_mesh/rules.json",
+      "source_url": "https://docs.getdbt.com/docs/mesh/govern/model-contracts"
     }
   }
 }

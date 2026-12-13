@@ -13,6 +13,11 @@ from .azure_deploy import audit_azure_deployment, extract_arm_deployment_spec
 from .capacity_preflight import audit_capacity, extract_capacity_spec
 from .cloud_governance import audit_cloud_governance, extract_cloud_governance_spec
 from .conversational_ai import audit_conversational_ai, extract_conversational_ai_spec
+from .customer_identity_mesh import (
+    audit_identity_mesh,
+    evaluate_identity_mesh_suite,
+    extract_identity_mesh_spec,
+)
 from .dataform_warehouse import audit_warehouse_transform, extract_warehouse_transform_spec
 from .gitops_k8s import audit_gitops_infra, extract_gitops_infra_spec
 from .media_inference import audit_media_inference, extract_media_inference_spec
@@ -47,6 +52,7 @@ __all__ = [
     "audit_conversational_ai",
     "audit_dockerfile_service",
     "audit_gitops_infra",
+    "audit_identity_mesh",
     "audit_media_inference",
     "audit_rag_llm_ops",
     "audit_service_standards",
@@ -54,6 +60,7 @@ __all__ = [
     "audit_warehouse_transform",
     "audit_workspace",
     "evaluate_agent_instructions_suite",
+    "evaluate_identity_mesh_suite",
     "evaluate_rag_llm_ops_suite",
     "extract_agent_instructions_spec",
     "extract_ai_platform_spec",
@@ -65,6 +72,7 @@ __all__ = [
     "extract_conversational_ai_spec",
     "extract_docker_service_spec",
     "extract_gitops_infra_spec",
+    "extract_identity_mesh_spec",
     "extract_media_inference_spec",
     "extract_rag_llm_ops_spec",
     "extract_service_standards_spec",
