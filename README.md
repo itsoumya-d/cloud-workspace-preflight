@@ -400,3 +400,18 @@ python3 -m cloud_preflight.cli audit-agent-instructions skills/cloud-workspace-p
 ### Limits
 - Checks markdown structure, trigger/safety markers, line budget, and local file links statically without invoking a live LLM judge or executing shell commands inside the target file.
 - Multi-file `@import` transclusion trees across nested monorepo subdirectories are not resolved recursively yet.
+
+## RAG, Guardrails & Cost/Latency Routing Preflight (`rag_llm_ops`)
+
+`cloud_preflight.rag_llm_ops` (`audit_rag_llm_ops`, `extract_rag_llm_ops_spec`, `evaluate_rag_llm_ops_suite`, CLI `audit-rag-llm-ops`) validates production RAG and agent deployment manifests against [packs/rag_llm_ops/rules.json](packs/rag_llm_ops/rules.json): bounded retrieval parameters (`topK` 1–20, `chunkTokens <= 1024`, `similarityThreshold >= 0.60`, pinned non-latest `embeddingModel`), pinned prompt versions with delimited retrieved context and enforced structured output schemas, prompt-injection screening with explicit tool allowlists and `maxToolSteps <= 12`, semantic caching and tiered small/large model routing (`p95LatencyBudgetMs <= 15000`, `maxCostPerTaskUsd > 0`), deterministic golden eval gates (`goldenCaseCount >= 12`, `minFaithfulnessScore >= 0.85`, integer `seed`), and TLS-only vector endpoints.
+
+Measured with `python3 -m pytest -v tests/test_rag_llm_ops.py`:
+- Commands from clean clone to audit result: `1` (`python3 -m cloud_preflight.cli audit-rag-llm-ops ./rag-bundle.json`)
+- Fixed 12-case RAG/LLM-ops eval suite matched before -> after: `0 / 12` (`ImportError` before module existed) -> `12 / 12` (`6 passed in 0.04s`; `136 / 136` full suite passing in `2.42s`)
+
+```bash
+python3 -m cloud_preflight.cli audit-rag-llm-ops ./rag-bundle.json --ledger ./rag-ledger.jsonl
+```
+
+### Limits
+- Audits declarative RAG, prompt, guardrail, and routing configuration bundles offline without querying live vector databases, model provider endpoints, or judge LLMs.
