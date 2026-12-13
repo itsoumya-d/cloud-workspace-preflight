@@ -16,6 +16,7 @@ from .conversational_ai import audit_conversational_ai, extract_conversational_a
 from .dataform_warehouse import audit_warehouse_transform, extract_warehouse_transform_spec
 from .gitops_k8s import audit_gitops_infra, extract_gitops_infra_spec
 from .media_inference import audit_media_inference, extract_media_inference_spec
+from .rag_llm_ops import audit_rag_llm_ops, evaluate_rag_llm_ops_suite, extract_rag_llm_ops_spec
 from .preflight import (
     PreflightConfigError,
     PreflightFinding,
@@ -47,11 +48,13 @@ __all__ = [
     "audit_dockerfile_service",
     "audit_gitops_infra",
     "audit_media_inference",
+    "audit_rag_llm_ops",
     "audit_service_standards",
     "audit_snowflake_dbt",
     "audit_warehouse_transform",
     "audit_workspace",
     "evaluate_agent_instructions_suite",
+    "evaluate_rag_llm_ops_suite",
     "extract_agent_instructions_spec",
     "extract_ai_platform_spec",
     "extract_api_gateway_qa_spec",
@@ -63,6 +66,7 @@ __all__ = [
     "extract_docker_service_spec",
     "extract_gitops_infra_spec",
     "extract_media_inference_spec",
+    "extract_rag_llm_ops_spec",
     "extract_service_standards_spec",
     "extract_snowflake_dbt_spec",
     "extract_warehouse_transform_spec",

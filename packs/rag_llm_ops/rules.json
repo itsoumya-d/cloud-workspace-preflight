@@ -1,0 +1,67 @@
+{
+  "pack": "rag_llm_ops",
+  "version": "1.0.0",
+  "rules": [
+    {
+      "id": "RAG-RET-001",
+      "severity": "critical",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "retrieval_contract_valid",
+      "message": "Vector retrieval must bound topK (1-20), chunkTokens (<= 1024), similarityThreshold (>= 0.60), and pin embeddingModel.",
+      "remediation": "Set retrieval.topK in 1..20, chunkTokens <= 1024, similarityThreshold >= 0.60, and pin a non-latest embeddingModel.",
+      "source_url": "https://genai.owasp.org/llm-top-10/"
+    },
+    {
+      "id": "RAG-OUT-001",
+      "severity": "critical",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "prompt_output_contract_valid",
+      "message": "Prompts must pin an immutable version tag, enforce structured output schemas, and delimit retrieved context.",
+      "remediation": "Set prompts.version (not latest/unversioned), structuredSchemaEnforced = true, and non-empty contextDelimiter.",
+      "source_url": "https://genai.owasp.org/llm-top-10/"
+    },
+    {
+      "id": "RAG-SEC-001",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "agent_guardrails_enforced",
+      "message": "Agentic workflows must screen prompt injections, restrict tools to an allowlist, and cap maxToolSteps <= 12.",
+      "remediation": "Set guardrails.promptInjectionGuard = true, non-empty toolAllowlist[], and 1 <= maxToolSteps <= 12.",
+      "source_url": "https://genai.owasp.org/llm-top-10/"
+    },
+    {
+      "id": "RAG-COST-001",
+      "severity": "critical",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "cost_latency_routing_configured",
+      "message": "Model routing must enable semantic caching, tiered routing, p95LatencyBudgetMs <= 15000, and positive maxCostPerTaskUsd.",
+      "remediation": "Enable semanticCacheEnabled and tieredModelRouter, with 0 < p95LatencyBudgetMs <= 15000 and maxCostPerTaskUsd > 0.",
+      "source_url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/"
+    },
+    {
+      "id": "RAG-EVAL-001",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "golden_eval_gate_ready",
+      "message": "Release gate must evaluate >= 12 fixed golden cases with minFaithfulnessScore >= 0.85 and pinned seed.",
+      "remediation": "Set evaluation.goldenCaseCount >= 12, minFaithfulnessScore >= 0.85, and integer seed.",
+      "source_url": "https://genai.owasp.org/llm-top-10/"
+    },
+    {
+      "id": "RAG-END-001",
+      "severity": "critical",
+      "weight": 15,
+      "kind": "forbid_substring",
+      "field": "vector_endpoint_urls",
+      "forbidden": "http://",
+      "message": "Vector database and retrieval endpoints must use TLS (https://) instead of plain http://.",
+      "remediation": "Replace http:// with https:// on retrieval.vectorEndpoint.",
+      "source_url": "https://genai.owasp.org/llm-top-10/"
+    }
+  ]
+}

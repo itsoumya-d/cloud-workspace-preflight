@@ -19,6 +19,7 @@ from .dataform_warehouse import audit_warehouse_transform
 from .gitops_k8s import audit_gitops_infra
 from .media_inference import audit_media_inference
 from .preflight import DEFAULT_PACKS_DIR, PreflightConfigError, audit_workspace, load_rule_pack, load_workspace_spec
+from .rag_llm_ops import audit_rag_llm_ops
 from .service_preflight import audit_dockerfile_service
 from .service_standards import audit_service_standards
 from .snowflake_dbt import audit_snowflake_dbt
@@ -143,6 +144,12 @@ def main(argv: list[str] | None = None) -> int:
     ai_doc_cmd.add_argument("--min-score", type=int, default=80, help="Minimum passing compliance score (0-100)")
     ai_doc_cmd.add_argument("--ledger", type=Path, default=None, help="Optional JSONL audit ledger path")
 
+    rl_cmd = sub.add_parser("audit-rag-llm-ops", help="Audit a RAG, guardrail, and cost/latency routing bundle against rag_llm_ops")
+    rl_cmd.add_argument("bundle", type=Path, help="Path to RAG/LLM-ops bundle JSON")
+    rl_cmd.add_argument("--pack", action="append", dest="packs", default=None, help="Optional pack list (defaults to rag_llm_ops)")
+    rl_cmd.add_argument("--min-score", type=int, default=80, help="Minimum passing compliance score (0-100)")
+    rl_cmd.add_argument("--ledger", type=Path, default=None, help="Optional JSONL audit ledger path")
+
     args = parser.parse_args(argv)
     try:
         if args.command == "list-packs":
@@ -201,6 +208,9 @@ def main(argv: list[str] | None = None) -> int:
                 report = audit_agent_instructions(bundle, target_name=args.target.name, packs=args.packs, min_score=args.min_score)
             else:
                 report = audit_agent_instruction_file(args.target, repo_root=args.repo_root, min_score=args.min_score)
+        elif args.command == "audit-rag-llm-ops":
+            bundle = load_workspace_spec(args.bundle)
+            report = audit_rag_llm_ops(bundle, target_name=args.bundle.name, packs=args.packs, min_score=args.min_score)
         else:
             spec = load_workspace_spec(args.manifest)
             report = audit_workspace(

@@ -69,6 +69,10 @@
     "service_standards": {
       "file": "packs/service_standards/rules.json",
       "source_url": "https://dora.dev/guides/dora-metrics-four-keys/"
+    },
+    "rag_llm_ops": {
+      "file": "packs/rag_llm_ops/rules.json",
+      "source_url": "https://genai.owasp.org/llm-top-10/"
     }
   }
 }
