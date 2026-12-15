@@ -1,0 +1,3 @@
+Together, `cloud-workspace-preflight` and `certiflow-ai` combine multi-cloud AWS/Kubernetes/Docker/privacy workspace preflight checks with live `certiflow-ai` control verification (`POST /api/verify`) and framework audit exports (`GET /api/export`) (`baseline=7/12 -> governed=12/12` safe deployment gates).
+Run: `CERTIFLOW_URL=http://127.0.0.1:3000 python3 integrations/certiflow-ai/run_example.py` (or `python3 -m pytest -v tests/test_certiflow_ai_integration.py`).
+Limits: `pytest` tests start an in-process HTTP server matching `certiflow-ai` routes; running against live production infrastructure requires a reachable `certiflow-ai` server.

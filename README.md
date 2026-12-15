@@ -430,3 +430,10 @@ python3 -m cloud_preflight.cli audit-identity-mesh ./identity-mesh.json --ledger
 
 ### Limits
 - Validates normalized JSON customer-identity and supplier-contract manifests offline without querying live warehouses, identity-graph databases, or CRM APIs directly.
+
+## Governance & Compliance Preflight Bridge (`certiflow-ai`)
+
+Together, `cloud-workspace-preflight` and `certiflow-ai` combine AWS/Kubernetes/Docker/privacy preflight checks (`audit_workspace`) with live `certiflow-ai` control verification (`/api/verify`, `/api/health`) and framework audit scores (`/api/export`) via [`integrations/certiflow-ai`](integrations/certiflow-ai/README.md) (`7/12` workspace-only baseline -> `12/12` governed decisions, `6/6` integration tests green).
+Run: `CERTIFLOW_URL=http://127.0.0.1:3000 python3 integrations/certiflow-ai/run_example.py` (or `python3 -m pytest -v tests/test_certiflow_ai_integration.py`).
+Limits: Integration tests use a local Python `http.server` matching `certiflow-ai` routes; live runs require an active `certiflow-ai` HTTP instance.
+
