@@ -453,3 +453,9 @@ Measured with `python3 -m pytest -v tests/test_production_readiness.py`:
 ### Limits
 - Validates declarative production configuration JSON offline without calling cloud provider, message broker, or APM APIs directly.
 
+## Telemetry & Cloud Preflight Bridge (`industrial-telemetry-sentinel`)
+
+Together, `cloud-workspace-preflight` and `industrial-telemetry-sentinel` combine AWS/Kubernetes infrastructure preflight checks (`audit_workspace`) with OT device stream verification (`telemetry_sentinel.cli verify`) across silent, late, and garbage sensor failures via [`integrations/industrial-telemetry-sentinel`](integrations/industrial-telemetry-sentinel/README.md) (`7/12` infra-only baseline -> `12/12` combined decisions, `1` command, `6/6` integration tests passing).
+Run: `python3 integrations/industrial-telemetry-sentinel/run_example.py` (or `python3 -m pytest -v tests/test_industrial_telemetry_integration.py`).
+Limits: Enforces bounded queue batches (`max_queue_size`) and interacts exclusively via the `telemetry_sentinel.cli verify --input` JSON interface or an injected deterministic test runner.
+
