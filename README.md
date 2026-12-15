@@ -442,3 +442,14 @@ Together, `cloud-workspace-preflight` and `certiflow-ai` combine AWS/Kubernetes/
 Run: `CERTIFLOW_URL=http://127.0.0.1:3000 python3 integrations/certiflow-ai/run_example.py` (or `python3 -m pytest -v tests/test_certiflow_ai_integration.py`).
 Limits: Integration tests use a local Python `http.server` matching `certiflow-ai` routes; live runs require an active `certiflow-ai` HTTP instance.
 
+## Event-Driven API & Production Rollout Preflight (`production_readiness`)
+
+`cloud_preflight.production_readiness` (`audit_production_readiness`, `audit_production_readiness_file`, `extract_production_readiness_spec`, `evaluate_production_readiness_suite`, CLI `audit-production-readiness`) scores event-driven backend deployments against [packs/production_readiness/rules.json](packs/production_readiness/rules.json): DLQ/retry/idempotency bounds, multi-replica canary auto-rollback thresholds (bps), structured tracing & error-budget synthetic probes with redacted runbook URLs, encrypted backups with 90-day restore verification and 2190-day audit retention, and GraphQL/REST depth & payload rate limits.
+
+Measured with `python3 -m pytest -v tests/test_production_readiness.py`:
+- Commands from clean clone to audit result: `1` (`python3 -m cloud_preflight.cli audit-production-readiness ./prod-bundle.json --ledger ./prod-ledger.jsonl`)
+- Fixed 6-case production readiness suite before -> after: `0 / 6` (`ImportError` before module existed) -> `6 / 6` tests passing, `flawed_score: 0` -> `hardened_score: 100` (`5 / 5` rules caught)
+
+### Limits
+- Validates declarative production configuration JSON offline without calling cloud provider, message broker, or APM APIs directly.
+
