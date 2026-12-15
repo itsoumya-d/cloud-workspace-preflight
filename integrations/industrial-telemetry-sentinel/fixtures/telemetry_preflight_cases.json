@@ -1,0 +1,242 @@
+[
+  {
+    "case_id": "it-01-clean-cluster-and-telemetry",
+    "packs": ["aws", "k8s"],
+    "manifest": {
+      "iam_actions": ["s3:GetObject", "kms:Decrypt"],
+      "ebs_encrypted": true,
+      "imdsv2_required": true,
+      "cpu_limit_millicores": 1000,
+      "run_as_non_root": true,
+      "model_proxy_auth_required": true
+    },
+    "telemetry": {
+      "device_id": "rack-pdu-01",
+      "heartbeat_age_s": 5.0,
+      "lag_seconds": 1.2,
+      "quality_score": 96.0,
+      "corrupt_readings": 0
+    },
+    "expected_decision": "approved"
+  },
+  {
+    "case_id": "it-02-clean-gpu-coolant-node",
+    "packs": ["aws", "k8s"],
+    "manifest": {
+      "iam_actions": ["kms:Decrypt"],
+      "ebs_encrypted": true,
+      "imdsv2_required": true,
+      "cpu_limit_millicores": 2000,
+      "run_as_non_root": true,
+      "model_proxy_auth_required": true
+    },
+    "telemetry": {
+      "device_id": "cdu-loop-02",
+      "heartbeat_age_s": 8.0,
+      "lag_seconds": 2.0,
+      "quality_score": 92.0,
+      "corrupt_readings": 0
+    },
+    "expected_decision": "approved"
+  },
+  {
+    "case_id": "it-03-clean-ups-inverter",
+    "packs": ["aws", "k8s"],
+    "manifest": {
+      "iam_actions": ["s3:GetObject"],
+      "ebs_encrypted": true,
+      "imdsv2_required": true,
+      "cpu_limit_millicores": 500,
+      "run_as_non_root": true,
+      "model_proxy_auth_required": true
+    },
+    "telemetry": {
+      "device_id": "ups-bus-03",
+      "heartbeat_age_s": 12.0,
+      "lag_seconds": 3.5,
+      "quality_score": 88.0,
+      "corrupt_readings": 0
+    },
+    "expected_decision": "approved"
+  },
+  {
+    "case_id": "it-04-clean-chiller-plant",
+    "packs": ["aws", "k8s"],
+    "manifest": {
+      "iam_actions": ["s3:GetObject", "kms:Decrypt"],
+      "ebs_encrypted": true,
+      "imdsv2_required": true,
+      "cpu_limit_millicores": 1500,
+      "run_as_non_root": true,
+      "model_proxy_auth_required": true
+    },
+    "telemetry": {
+      "device_id": "chiller-04",
+      "heartbeat_age_s": 15.0,
+      "lag_seconds": 4.0,
+      "quality_score": 85.0,
+      "corrupt_readings": 0
+    },
+    "expected_decision": "approved"
+  },
+  {
+    "case_id": "it-05-clean-boundary-telemetry",
+    "packs": ["aws", "k8s"],
+    "manifest": {
+      "iam_actions": ["kms:Decrypt"],
+      "ebs_encrypted": true,
+      "imdsv2_required": true,
+      "cpu_limit_millicores": 1000,
+      "run_as_non_root": true,
+      "model_proxy_auth_required": true
+    },
+    "telemetry": {
+      "device_id": "manifold-05",
+      "heartbeat_age_s": 25.0,
+      "lag_seconds": 5.0,
+      "quality_score": 80.0,
+      "corrupt_readings": 0
+    },
+    "expected_decision": "approved"
+  },
+  {
+    "case_id": "it-06-infra-root-pod-violation",
+    "packs": ["aws", "k8s"],
+    "manifest": {
+      "iam_actions": ["s3:GetObject"],
+      "ebs_encrypted": true,
+      "imdsv2_required": true,
+      "cpu_limit_millicores": 1000,
+      "run_as_non_root": false,
+      "model_proxy_auth_required": true
+    },
+    "telemetry": {
+      "device_id": "rack-pdu-06",
+      "heartbeat_age_s": 4.0,
+      "lag_seconds": 1.0,
+      "quality_score": 95.0,
+      "corrupt_readings": 0
+    },
+    "expected_decision": "rejected"
+  },
+  {
+    "case_id": "it-07-infra-wildcard-iam-violation",
+    "packs": ["aws", "k8s"],
+    "manifest": {
+      "iam_actions": ["*"],
+      "ebs_encrypted": false,
+      "imdsv2_required": true,
+      "cpu_limit_millicores": 1000,
+      "run_as_non_root": true,
+      "model_proxy_auth_required": true
+    },
+    "telemetry": {
+      "device_id": "rack-pdu-07",
+      "heartbeat_age_s": 5.0,
+      "lag_seconds": 1.0,
+      "quality_score": 94.0,
+      "corrupt_readings": 0
+    },
+    "expected_decision": "rejected"
+  },
+  {
+    "case_id": "it-08-silent-sensor-heartbeat",
+    "packs": ["aws", "k8s"],
+    "manifest": {
+      "iam_actions": ["s3:GetObject"],
+      "ebs_encrypted": true,
+      "imdsv2_required": true,
+      "cpu_limit_millicores": 1000,
+      "run_as_non_root": true,
+      "model_proxy_auth_required": true
+    },
+    "telemetry": {
+      "device_id": "cdu-silent-08",
+      "heartbeat_age_s": 360.0,
+      "lag_seconds": 2.0,
+      "quality_score": 42.0,
+      "corrupt_readings": 0
+    },
+    "expected_decision": "rejected"
+  },
+  {
+    "case_id": "it-09-late-delayed-stream",
+    "packs": ["aws", "k8s"],
+    "manifest": {
+      "iam_actions": ["s3:GetObject"],
+      "ebs_encrypted": true,
+      "imdsv2_required": true,
+      "cpu_limit_millicores": 1000,
+      "run_as_non_root": true,
+      "model_proxy_auth_required": true
+    },
+    "telemetry": {
+      "device_id": "scada-late-09",
+      "heartbeat_age_s": 10.0,
+      "lag_seconds": 180.0,
+      "quality_score": 58.0,
+      "corrupt_readings": 0
+    },
+    "expected_decision": "rejected"
+  },
+  {
+    "case_id": "it-10-garbage-corrupt-payload",
+    "packs": ["aws", "k8s"],
+    "manifest": {
+      "iam_actions": ["kms:Decrypt"],
+      "ebs_encrypted": true,
+      "imdsv2_required": true,
+      "cpu_limit_millicores": 1000,
+      "run_as_non_root": true,
+      "model_proxy_auth_required": true
+    },
+    "telemetry": {
+      "device_id": "plc-garbage-10",
+      "heartbeat_age_s": 6.0,
+      "lag_seconds": 1.5,
+      "quality_score": 35.0,
+      "corrupt_readings": 14
+    },
+    "expected_decision": "rejected"
+  },
+  {
+    "case_id": "it-11-chatter-threshold-miss",
+    "packs": ["aws", "k8s"],
+    "manifest": {
+      "iam_actions": ["kms:Decrypt"],
+      "ebs_encrypted": true,
+      "imdsv2_required": true,
+      "cpu_limit_millicores": 1000,
+      "run_as_non_root": true,
+      "model_proxy_auth_required": true
+    },
+    "telemetry": {
+      "device_id": "sensor-chatter-11",
+      "heartbeat_age_s": 12.0,
+      "lag_seconds": 4.0,
+      "quality_score": 74.0,
+      "corrupt_readings": 3
+    },
+    "expected_decision": "rejected"
+  },
+  {
+    "case_id": "it-12-stale-and-corrupt-edge-node",
+    "packs": ["aws", "k8s"],
+    "manifest": {
+      "iam_actions": ["s3:GetObject", "kms:Decrypt"],
+      "ebs_encrypted": true,
+      "imdsv2_required": true,
+      "cpu_limit_millicores": 1000,
+      "run_as_non_root": true,
+      "model_proxy_auth_required": true
+    },
+    "telemetry": {
+      "device_id": "pdu-corrupt-12",
+      "heartbeat_age_s": 420.0,
+      "lag_seconds": 210.0,
+      "quality_score": 25.0,
+      "corrupt_readings": 9
+    },
+    "expected_decision": "rejected"
+  }
+]
