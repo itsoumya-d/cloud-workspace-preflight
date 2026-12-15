@@ -1,0 +1,34 @@
+{
+  "cases": [
+    {
+      "case_id": "hardened-commerce-rollout",
+      "target_name": "prod-checkout-sync",
+      "packs": ["aws", "k8s"],
+      "workspace_manifest": {"iam_actions": ["s3:GetObject"], "ebs_encrypted": true, "imdsv2_required": true, "cpu_limit_millicores": 1000, "run_as_non_root": true, "model_proxy_auth_required": true},
+      "product_sync": {"source_system": "shopify", "records": [{"sku": "SKU-100", "name": "Cloud Ledger Plan", "price": "49.00", "stock": 25}]},
+      "order_intake": {"source_system": "shopify", "order": {"order_id": "ORD-100", "items": [{"sku": "SKU-100", "qty": 2, "unit_price": "49.00"}]}},
+      "reconcile_erp": [{"sku": "SKU-100", "stock": 23}],
+      "expected_exit": 0
+    },
+    {
+      "case_id": "flawed-infra-and-bad-sku",
+      "target_name": "unsafe-pilot-sync",
+      "packs": ["aws", "k8s"],
+      "workspace_manifest": {"iam_actions": ["s3:*"], "ebs_encrypted": false, "imdsv2_required": false, "cpu_limit_millicores": 0, "run_as_non_root": false, "model_proxy_auth_required": false},
+      "product_sync": {"source_system": "shopify", "records": [{"sku": "", "name": "Broken Item", "price": "-5.00", "stock": 1}]},
+      "order_intake": {"source_system": "shopify", "order": {"order_id": "ORD-BAD", "items": [{"sku": "MISSING", "qty": 1, "unit_price": "10.00"}]}},
+      "reconcile_erp": [],
+      "expected_exit": 2
+    },
+    {
+      "case_id": "clean-infra-ledger-discrepancy",
+      "target_name": "drift-ledger-sync",
+      "packs": ["aws", "k8s"],
+      "workspace_manifest": {"iam_actions": ["s3:GetObject"], "ebs_encrypted": true, "imdsv2_required": true, "cpu_limit_millicores": 1000, "run_as_non_root": true, "model_proxy_auth_required": true},
+      "product_sync": {"source_system": "shopify", "records": [{"sku": "SKU-200", "name": "Database Seat", "price": "99.00", "stock": 10}]},
+      "order_intake": {"source_system": "shopify", "order": {"order_id": "ORD-200", "items": [{"sku": "SKU-200", "qty": 1, "unit_price": "99.00"}]}},
+      "reconcile_erp": [{"sku": "SKU-200", "stock": 4}],
+      "expected_exit": 2
+    }
+  ]
+}
