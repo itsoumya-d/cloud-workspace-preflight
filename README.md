@@ -386,6 +386,11 @@ Together, `cloud-workspace-preflight` and `entity-embed-eval` gate AI search dep
 Run the combined example: `python3 integrations/entity-embed-eval/run_example.py --entity-embed-eval-dir ../entity-embed-eval`
 Measured before -> after: workspace-only `2 / 3` (misses degraded RAG recall) -> combined **`3 / 3` cases matched** (`6 / 6` integration tests passing in `tests/test_entity_embed_eval_integration.py`).
 
+## Combined Workspace + Commerce ERP Ledger Gate (`commerce-erp-sync`)
+Together, `cloud-workspace-preflight` and `commerce-erp-sync` gate commerce deployments on both cloud workspace security (`audit_workspace`) and REST ERP catalog/order/reconciliation verification (`GET /health`, `POST /products/sync`, `POST /orders`, `POST /reconcile`) in [integrations/commerce-erp-sync/](integrations/commerce-erp-sync/).
+Run the combined example: `python3 integrations/commerce-erp-sync/run_example.py --commerce-url http://127.0.0.1:8000`
+Measured before -> after on `rollout_cases.json`: workspace-only `2 / 3` -> combined **`3 / 3` cases matched (`6 / 6` integration tests passing in `tests/test_commerce_erp_sync_integration.py`)**.
+
 ## Agent Instructions & Skill Quality Preflight (`agent_instructions`)
 
 `cloud_preflight.agent_instructions` (`audit_agent_instructions`, `audit_agent_instruction_file`, `evaluate_agent_instructions_suite`, CLI `audit-agent-instructions`) validates repository coding-agent instructions (`AGENTS.md`, `CLAUDE.md`, `SKILL.md`) and normalized skill manifests against [packs/agent_instructions/rules.json](packs/agent_instructions/rules.json): YAML frontmatter (`name` + `description`), explicit trigger/scope boundaries, runnable verification commands with expected outcomes, human-approval and no-bypass safety rules (`--no-verify`/`--force`), conflict/ambiguity checks, ordered workflow steps with live local link verification, and a `<= 400` line context budget.
