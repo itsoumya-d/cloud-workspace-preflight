@@ -20,6 +20,7 @@ from .dataform_warehouse import audit_warehouse_transform
 from .gitops_k8s import audit_gitops_infra
 from .media_inference import audit_media_inference
 from .preflight import DEFAULT_PACKS_DIR, PreflightConfigError, audit_workspace, load_rule_pack, load_workspace_spec
+from .production_readiness import audit_production_readiness
 from .rag_llm_ops import audit_rag_llm_ops
 from .service_preflight import audit_dockerfile_service
 from .service_standards import audit_service_standards
@@ -157,6 +158,12 @@ def main(argv: list[str] | None = None) -> int:
     idm_cmd.add_argument("--min-score", type=int, default=80, help="Minimum passing compliance score (0-100)")
     idm_cmd.add_argument("--ledger", type=Path, default=None, help="Optional JSONL audit ledger path")
 
+    pr_cmd = sub.add_parser("audit-production-readiness", help="Audit API boundaries, queue DLQs, auto-rollback rollouts, tracing, and backup recovery against production_readiness")
+    pr_cmd.add_argument("bundle", type=Path, help="Path to production readiness bundle JSON")
+    pr_cmd.add_argument("--pack", action="append", dest="packs", default=None, help="Optional pack list (defaults to production_readiness)")
+    pr_cmd.add_argument("--min-score", type=int, default=80, help="Minimum passing compliance score (0-100)")
+    pr_cmd.add_argument("--ledger", type=Path, default=None, help="Optional JSONL audit ledger path")
+
     args = parser.parse_args(argv)
     try:
         if args.command == "list-packs":
@@ -221,6 +228,9 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "audit-identity-mesh":
             bundle = load_workspace_spec(args.bundle)
             report = audit_identity_mesh(bundle, target_name=args.bundle.name, packs=args.packs, min_score=args.min_score)
+        elif args.command == "audit-production-readiness":
+            bundle = load_workspace_spec(args.bundle)
+            report = audit_production_readiness(bundle, target_name=args.bundle.name, packs=args.packs, min_score=args.min_score)
         else:
             spec = load_workspace_spec(args.manifest)
             report = audit_workspace(

@@ -21,6 +21,12 @@ from .customer_identity_mesh import (
 from .dataform_warehouse import audit_warehouse_transform, extract_warehouse_transform_spec
 from .gitops_k8s import audit_gitops_infra, extract_gitops_infra_spec
 from .media_inference import audit_media_inference, extract_media_inference_spec
+from .production_readiness import (
+    audit_production_readiness,
+    audit_production_readiness_file,
+    evaluate_production_readiness_suite,
+    extract_production_readiness_spec,
+)
 from .rag_llm_ops import audit_rag_llm_ops, evaluate_rag_llm_ops_suite, extract_rag_llm_ops_spec
 from .preflight import (
     PreflightConfigError,
@@ -54,6 +60,8 @@ __all__ = [
     "audit_gitops_infra",
     "audit_identity_mesh",
     "audit_media_inference",
+    "audit_production_readiness",
+    "audit_production_readiness_file",
     "audit_rag_llm_ops",
     "audit_service_standards",
     "audit_snowflake_dbt",
@@ -61,6 +69,7 @@ __all__ = [
     "audit_workspace",
     "evaluate_agent_instructions_suite",
     "evaluate_identity_mesh_suite",
+    "evaluate_production_readiness_suite",
     "evaluate_rag_llm_ops_suite",
     "extract_agent_instructions_spec",
     "extract_ai_platform_spec",
@@ -74,6 +83,7 @@ __all__ = [
     "extract_gitops_infra_spec",
     "extract_identity_mesh_spec",
     "extract_media_inference_spec",
+    "extract_production_readiness_spec",
     "extract_rag_llm_ops_spec",
     "extract_service_standards_spec",
     "extract_snowflake_dbt_spec",
