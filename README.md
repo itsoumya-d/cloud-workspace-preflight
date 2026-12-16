@@ -459,3 +459,14 @@ Together, `cloud-workspace-preflight` and `industrial-telemetry-sentinel` combin
 Run: `python3 integrations/industrial-telemetry-sentinel/run_example.py` (or `python3 -m pytest -v tests/test_industrial_telemetry_integration.py`).
 Limits: Enforces bounded queue batches (`max_queue_size`) and interacts exclusively via the `telemetry_sentinel.cli verify --input` JSON interface or an injected deterministic test runner.
 
+## Container Orchestration & Platform Pipeline Preflight (`platform_pipeline`)
+
+`cloud_preflight.platform_pipeline` (`audit_platform_pipeline`, `audit_platform_pipeline_file`, `extract_platform_pipeline_spec`, `evaluate_platform_pipeline_suite`, CLI `audit-platform-pipeline`) scores container runtime isolation (`privileged: false`, `runAsNonRoot`, read-only rootfs, pinned digest/tags), GitHub Actions SHA pinning + OIDC + minimal permissions, Kubernetes/Helm PDB & probes, Ansible/IaC state-lock & check-mode idempotency, and cluster observability with redacted runbook URLs against [packs/platform_pipeline/rules.json](packs/platform_pipeline/rules.json).
+
+Measured with `python3 -m pytest -v tests/test_platform_pipeline.py`:
+- Commands from clean clone to audit result: `1` (`python3 -m cloud_preflight.cli audit-platform-pipeline ./plat.json --ledger ./plat-ledger.jsonl`)
+- Fixed 6-case platform pipeline suite before -> after: `0 / 6` (`ImportError` before module existed) -> `6 / 6` tests passing, `flawed_score: 0` -> `hardened_score: 100` (`5 / 5` rules caught)
+
+### Limits
+- Validates declarative platform JSON specs offline without running `helm template`, `ansible-playbook --check`, or live Kubernetes cluster queries.
+

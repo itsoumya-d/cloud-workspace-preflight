@@ -1,0 +1,56 @@
+{
+  "pack": "platform_pipeline",
+  "version": "1.0.0",
+  "rules": [
+    {
+      "id": "PLAT-001",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "container_runtime_isolated",
+      "message": "Container stacks must forbid privileged mode, enforce non-root read-only rootfs, pin non-:latest images, and bound memory (64-32768 MiB).",
+      "remediation": "Set container.privileged=false, runAsNonRoot=true, readOnlyRootFilesystem=true, pin imageRef via version tag or @sha256 digest, and set memoryLimitMiB in 64..32768.",
+      "source_url": "https://kubernetes.io/docs/concepts/security/pod-security-standards/"
+    },
+    {
+      "id": "PLAT-002",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "github_actions_hardened",
+      "message": "CI/CD workflows must pin third-party actions to commit SHAs, default GITHUB_TOKEN to read-only, use OIDC auth, and set job timeouts (1-60 min).",
+      "remediation": "Enable cicd.actionsPinnedToSha, permissionsReadOnlyDefault, oidcFederatedAuth, and set timeoutMinutes in 1..60.",
+      "source_url": "https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions"
+    },
+    {
+      "id": "PLAT-003",
+      "severity": "high",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "k8s_helm_rollout_safe",
+      "message": "Kubernetes and Helm workloads must set PodDisruptionBudget minAvailable >= 1, enable liveness/readiness probes, pin chart versions, and keep resourceLimitRatio in 1..4.",
+      "remediation": "Set k8s.podDisruptionBudgetMinAvailable >= 1, livenessAndReadinessProbes=true, non-latest helmChartVersion, and resourceLimitRatio in 1..4.",
+      "source_url": "https://kubernetes.io/docs/tasks/run-application/configure-pdb/"
+    },
+    {
+      "id": "PLAT-004",
+      "severity": "high",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "iac_automation_idempotent",
+      "message": "Automation playbooks and IaC pipelines must pass check-mode idempotency, lock remote state, and scan drift every 1-24 hours.",
+      "remediation": "Set automation.ansibleCheckModeSafe=true, iacRemoteStateLocking=true, and driftScheduleHours in 1..24.",
+      "source_url": "https://developer.hashicorp.com/terraform/language/state/locking"
+    },
+    {
+      "id": "PLAT-005",
+      "severity": "high",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "platform_observability_ready",
+      "message": "Platform clusters must export metrics and structured container logs, configure alert routing, and attach an HTTPS on-call runbook URL.",
+      "remediation": "Enable observability.metricsExportEnabled, structuredContainerLogs, alertRoutingConfigured, and set an https:// onCallRunbookUrl.",
+      "source_url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+    }
+  ]
+}
