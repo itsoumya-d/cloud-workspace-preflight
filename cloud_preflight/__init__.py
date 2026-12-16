@@ -29,6 +29,12 @@ from .customer_identity_mesh import (
 from .dataform_warehouse import audit_warehouse_transform, extract_warehouse_transform_spec
 from .gitops_k8s import audit_gitops_infra, extract_gitops_infra_spec
 from .media_inference import audit_media_inference, extract_media_inference_spec
+from .platform_pipeline import (
+    audit_platform_pipeline,
+    audit_platform_pipeline_file,
+    evaluate_platform_pipeline_suite,
+    extract_platform_pipeline_spec,
+)
 from .production_readiness import (
     audit_production_readiness,
     audit_production_readiness_file,
@@ -72,6 +78,8 @@ __all__ = [
     "audit_gitops_infra",
     "audit_identity_mesh",
     "audit_media_inference",
+    "audit_platform_pipeline",
+    "audit_platform_pipeline_file",
     "audit_production_readiness",
     "audit_production_readiness_file",
     "audit_rag_llm_ops",
@@ -82,6 +90,7 @@ __all__ = [
     "benchmark_agentic_iac_remediation",
     "evaluate_agent_instructions_suite",
     "evaluate_identity_mesh_suite",
+    "evaluate_platform_pipeline_suite",
     "evaluate_production_readiness_suite",
     "evaluate_rag_llm_ops_suite",
     "extract_agent_instructions_spec",
@@ -96,6 +105,7 @@ __all__ = [
     "extract_gitops_infra_spec",
     "extract_identity_mesh_spec",
     "extract_media_inference_spec",
+    "extract_platform_pipeline_spec",
     "extract_production_readiness_spec",
     "extract_rag_llm_ops_spec",
     "extract_service_standards_spec",
