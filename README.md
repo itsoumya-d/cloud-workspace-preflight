@@ -470,3 +470,14 @@ Measured with `python3 -m pytest -v tests/test_platform_pipeline.py`:
 ### Limits
 - Validates declarative platform JSON specs offline without running `helm template`, `ansible-playbook --check`, or live Kubernetes cluster queries.
 
+## Application Framework & Agent Sandbox Preflight (`application_framework`)
+
+`cloud_preflight.application_framework` (`audit_application_framework`, `audit_application_framework_file`, `extract_application_framework_spec`, `evaluate_application_framework_suite`, CLI `audit-app-framework`) evaluates polyglot service templates (`spring-boot`, `nodejs`, `python`), cloud coding-agent sandbox isolation (`isolatedExecution`, `readOnlyRepoMount`, non-wildcard IAM, human PR approval), AWS ECS/Fargate & Lambda runtime resource/health bounds, CI quality + eval fixture gates, canary/rollback migration plans (`canaryStepPct` 1..50, `errorBudgetAbortBps` <= 200), and per-PR cost/trace governance against [packs/application_framework/rules.json](packs/application_framework/rules.json).
+
+Measured with `python3 -m pytest -v tests/test_application_framework.py`:
+- Commands from clean clone to audit result: `1` (`python3 -m cloud_preflight.cli audit-app-framework ./framework.json --ledger ./fw-ledger.jsonl`)
+- Fixed 12-case eval suite before -> after: `{'has_app_framework': False}` (`0 / 12` evaluated) -> `matched: 12 / 12`, `accuracy_pct: 100.0`, `elapsed_ms: 0.759` (`6 / 6` tests in `tests/test_application_framework.py`; `186 / 186` total pytest tests passing)
+
+### Limits
+- Validates exported JSON template and migration manifests offline without invoking live AWS ECS/Lambda control-plane APIs or spinning up agent containers.
+
