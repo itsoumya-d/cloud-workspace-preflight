@@ -6,6 +6,14 @@ from .agent_instructions import (
     evaluate_agent_instructions_suite,
     extract_agent_instructions_spec,
 )
+from .agentic_iac_remediation import (
+    AgenticIaCReport,
+    GitOpsReleaseGate,
+    RemediationFinding,
+    TerraformPlanChange,
+    benchmark_agentic_iac_remediation,
+    plan_agentic_iac_remediation,
+)
 from .ai_platform import audit_ai_platform, extract_ai_platform_spec
 from .api_gateway_qa import audit_api_gateway_qa, extract_api_gateway_qa_spec
 from .aws_landing_zone import audit_aws_landing_zone, extract_aws_landing_zone_spec
@@ -43,10 +51,14 @@ from .snowflake_dbt import audit_snowflake_dbt, extract_snowflake_dbt_spec
 from .verify_repair import load_rubric, repair_and_verify, verify_report
 
 __all__ = [
+    "AgenticIaCReport",
+    "GitOpsReleaseGate",
     "PreflightConfigError",
     "PreflightFinding",
     "PreflightReport",
+    "RemediationFinding",
     "RulePack",
+    "TerraformPlanChange",
     "audit_agent_instruction_file",
     "audit_agent_instructions",
     "audit_ai_platform",
@@ -67,6 +79,7 @@ __all__ = [
     "audit_snowflake_dbt",
     "audit_warehouse_transform",
     "audit_workspace",
+    "benchmark_agentic_iac_remediation",
     "evaluate_agent_instructions_suite",
     "evaluate_identity_mesh_suite",
     "evaluate_production_readiness_suite",
@@ -91,6 +104,7 @@ __all__ = [
     "load_rubric",
     "load_rule_pack",
     "load_workspace_spec",
+    "plan_agentic_iac_remediation",
     "repair_and_verify",
     "verify_report",
 ]
