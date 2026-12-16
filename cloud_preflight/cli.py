@@ -9,6 +9,7 @@ from pathlib import Path
 
 from .agent_instructions import audit_agent_instruction_file, audit_agent_instructions
 from .ai_platform import audit_ai_platform
+from .application_framework import audit_application_framework
 from .api_gateway_qa import audit_api_gateway_qa
 from .aws_landing_zone import audit_aws_landing_zone
 from .azure_deploy import audit_azure_deployment
@@ -171,6 +172,12 @@ def main(argv: list[str] | None = None) -> int:
     pp_cmd.add_argument("--min-score", type=int, default=80, help="Minimum passing compliance score (0-100)")
     pp_cmd.add_argument("--ledger", type=Path, default=None, help="Optional JSONL audit ledger path")
 
+    af_cmd = sub.add_parser("audit-app-framework", help="Audit a polyglot application framework & cloud-agent workflow JSON bundle")
+    af_cmd.add_argument("bundle", type=Path, help="Path to application framework JSON bundle")
+    af_cmd.add_argument("--pack", action="append", dest="packs", default=None, help="Optional pack list (defaults to application_framework)")
+    af_cmd.add_argument("--min-score", type=int, default=85, help="Minimum passing compliance score (0-100)")
+    af_cmd.add_argument("--ledger", type=Path, default=None, help="Optional JSONL audit ledger path")
+
     args = parser.parse_args(argv)
     try:
         if args.command == "list-packs":
@@ -241,6 +248,9 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "audit-platform-pipeline":
             bundle = load_workspace_spec(args.bundle)
             report = audit_platform_pipeline(bundle, target_name=args.bundle.name, packs=args.packs, min_score=args.min_score)
+        elif args.command == "audit-app-framework":
+            bundle = load_workspace_spec(args.bundle)
+            report = audit_application_framework(bundle, target_name=args.bundle.name, packs=args.packs, min_score=args.min_score)
         else:
             spec = load_workspace_spec(args.manifest)
             report = audit_workspace(

@@ -1,0 +1,66 @@
+{
+  "pack": "application_framework",
+  "version": "1.0.0",
+  "rules": [
+    {
+      "id": "APPFW-001",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "template_bom_pinned",
+      "message": "Service template must specify supported runtime (spring-boot, nodejs, python), pinned templateVersion, and sharedLibraries.",
+      "remediation": "Set template.runtime to spring-boot/nodejs/python, pin template.templateVersion, and list sharedLibraries.",
+      "source_url": "https://docs.spring.io/spring-boot/reference/actuator/endpoints.html"
+    },
+    {
+      "id": "APPFW-002",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "agent_sandbox_isolated",
+      "message": "Cloud coding agent sandbox must use isolated execution, read-only prep mount, scoped non-wildcard IAM, and human PR approval.",
+      "remediation": "Enable agentSandbox.isolatedExecution, readOnlyRepoMount, and requiresHumanPrApproval; set iamWildcardActions=false.",
+      "source_url": "https://genai.owasp.org/llm-top-10/"
+    },
+    {
+      "id": "APPFW-003",
+      "severity": "high",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "aws_runtime_hardened",
+      "message": "AWS ECS/Fargate or Lambda runtime must enforce >= 256 CPU units, >= 512 MiB memory, health probe path, and non-root execution.",
+      "remediation": "Set awsRuntime.cpuUnits >= 256, memoryMib >= 512, a valid healthCheckPath (/healthz or /actuator/health), and nonRootUser=true.",
+      "source_url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/security-iam-roles.html"
+    },
+    {
+      "id": "APPFW-004",
+      "severity": "high",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "ci_eval_gate_passed",
+      "message": "Software factory CI pipeline must pass unit tests, contract/lint checks, and fixed-fixture eval suites before rollout.",
+      "remediation": "Ensure ciQualityGate.unitTestsPassed, lintAndContractsPassed, and evalFixturesPassed are all true.",
+      "source_url": "https://dora.dev/guides/dora-metrics-four-keys/"
+    },
+    {
+      "id": "APPFW-005",
+      "severity": "high",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "migration_rollback_guarded",
+      "message": "Framework/service migrations must define rollbackTarget, canaryStepPct (1..50%), and errorBudgetAbortBps (<= 200).",
+      "remediation": "Declare non-empty migrationPlan.rollbackTarget, canaryStepPct within 1..50, and errorBudgetAbortBps within 1..200.",
+      "source_url": "https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/"
+    },
+    {
+      "id": "APPFW-006",
+      "severity": "medium",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "cost_and_trace_governed",
+      "message": "Agent workflows must enforce per-PR cost ceilings, OpenTelemetry tracing, and secret redaction.",
+      "remediation": "Enable costGovernance.costTrackedPerPr, positive maxRunBudgetUsd (<= 25.0), otelTracingEnabled=true, and secretRedacted=true.",
+      "source_url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+    }
+  ]
+}

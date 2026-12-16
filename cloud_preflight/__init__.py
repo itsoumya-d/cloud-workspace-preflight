@@ -15,6 +15,12 @@ from .agentic_iac_remediation import (
     plan_agentic_iac_remediation,
 )
 from .ai_platform import audit_ai_platform, extract_ai_platform_spec
+from .application_framework import (
+    audit_application_framework,
+    audit_application_framework_file,
+    evaluate_application_framework_suite,
+    extract_application_framework_spec,
+)
 from .api_gateway_qa import audit_api_gateway_qa, extract_api_gateway_qa_spec
 from .aws_landing_zone import audit_aws_landing_zone, extract_aws_landing_zone_spec
 from .azure_deploy import audit_azure_deployment, extract_arm_deployment_spec
@@ -68,6 +74,8 @@ __all__ = [
     "audit_agent_instruction_file",
     "audit_agent_instructions",
     "audit_ai_platform",
+    "audit_application_framework",
+    "audit_application_framework_file",
     "audit_api_gateway_qa",
     "audit_aws_landing_zone",
     "audit_azure_deployment",
@@ -89,12 +97,14 @@ __all__ = [
     "audit_workspace",
     "benchmark_agentic_iac_remediation",
     "evaluate_agent_instructions_suite",
+    "evaluate_application_framework_suite",
     "evaluate_identity_mesh_suite",
     "evaluate_platform_pipeline_suite",
     "evaluate_production_readiness_suite",
     "evaluate_rag_llm_ops_suite",
     "extract_agent_instructions_spec",
     "extract_ai_platform_spec",
+    "extract_application_framework_spec",
     "extract_api_gateway_qa_spec",
     "extract_aws_landing_zone_spec",
     "extract_arm_deployment_spec",
