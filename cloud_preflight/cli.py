@@ -20,6 +20,7 @@ from .customer_identity_mesh import audit_identity_mesh
 from .dataform_warehouse import audit_warehouse_transform
 from .gitops_k8s import audit_gitops_infra
 from .media_inference import audit_media_inference
+from .mobile_release import audit_mobile_release
 from .platform_pipeline import audit_platform_pipeline
 from .preflight import DEFAULT_PACKS_DIR, PreflightConfigError, audit_workspace, load_rule_pack, load_workspace_spec
 from .production_readiness import audit_production_readiness
@@ -178,6 +179,12 @@ def main(argv: list[str] | None = None) -> int:
     af_cmd.add_argument("--min-score", type=int, default=85, help="Minimum passing compliance score (0-100)")
     af_cmd.add_argument("--ledger", type=Path, default=None, help="Optional JSONL audit ledger path")
 
+    mob_cmd = sub.add_parser("audit-mobile-release", help="Audit mobile app performance, OWASP MASVS security, accessibility, offline, and CI release bundles")
+    mob_cmd.add_argument("bundle", type=Path, help="Path to mobile release JSON bundle")
+    mob_cmd.add_argument("--pack", action="append", dest="packs", default=None, help="Optional pack list (defaults to mobile_release)")
+    mob_cmd.add_argument("--min-score", type=int, default=80, help="Minimum passing compliance score (0-100)")
+    mob_cmd.add_argument("--ledger", type=Path, default=None, help="Optional JSONL audit ledger path")
+
     args = parser.parse_args(argv)
     try:
         if args.command == "list-packs":
@@ -248,6 +255,9 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "audit-platform-pipeline":
             bundle = load_workspace_spec(args.bundle)
             report = audit_platform_pipeline(bundle, target_name=args.bundle.name, packs=args.packs, min_score=args.min_score)
+        elif args.command == "audit-mobile-release":
+            bundle = load_workspace_spec(args.bundle)
+            report = audit_mobile_release(bundle, target_name=args.bundle.name, packs=args.packs, min_score=args.min_score)
         elif args.command == "audit-app-framework":
             bundle = load_workspace_spec(args.bundle)
             report = audit_application_framework(bundle, target_name=args.bundle.name, packs=args.packs, min_score=args.min_score)

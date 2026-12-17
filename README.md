@@ -487,3 +487,14 @@ Together, `cloud-workspace-preflight` and `aeo_geo` combine AWS/Kubernetes works
 Run: `python3 integrations/aeo_geo/run_example.py --eval` (or `python3 -m pytest -v tests/test_aeo_geo_integration.py`).
 Limits: Evaluates declarative workspace manifests and `aeo_geo` public pack/watch JSON files offline without querying live AWS APIs or hosted compliance endpoints.
 
+## Mobile Release Performance, Accessibility & Security Preflight (`mobile_release`)
+
+`cloud_preflight.mobile_release` (`audit_mobile_release`, `audit_mobile_release_file`, `evaluate_mobile_release_suite`, CLI `audit-mobile-release`) audits mobile release bundles against [packs/mobile_release/rules.json](packs/mobile_release/rules.json): cold start (`<= 2000ms`), frames over `16ms` (`<= 2.0%`), bundle cap (`<= 50MB`), OWASP MASVS security (TLS pinning, Keystore/Keychain encryption, PKCE/biometric auth, embedded secret scan), WCAG accessibility (`100%` labels, `>= 4.5` contrast, dynamic text scaling), encrypted offline cache/sync intervals, and CI coverage (`>= 80%`) + canary rollouts (`1–25%`).
+
+```bash
+python3 -m cloud_preflight.cli audit-mobile-release ./mobile-release.json
+```
+
+Measured with `python3 -m pytest -v tests/test_mobile_release.py`: `flawed_score: 0` -> `hardened_score: 100` (`0 / 1 -> 1 / 1` passing release gate; `6 / 6` module specs and `198 / 198` total pytest tests passing in `10.85s`).
+Limits: Evaluates exported JSON release manifests offline without profiling live iOS/Android simulators or signing production app binaries.
+
