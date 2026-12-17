@@ -481,3 +481,9 @@ Measured with `python3 -m pytest -v tests/test_application_framework.py`:
 ### Limits
 - Validates exported JSON template and migration manifests offline without invoking live AWS ECS/Lambda control-plane APIs or spinning up agent containers.
 
+## Governance & Compliance Bridge (`aeo_geo`)
+
+Together, `cloud-workspace-preflight` and `aeo_geo` combine AWS/Kubernetes workspace preflight checks (`audit_workspace`) with `aeo_geo` Singapore PDPA DPO/privacy/72h-breach and IRAS GST display rule packs (`packs/sg/rules.json`) plus `watch/latest.json` source-freshness checks via [`integrations/aeo_geo`](integrations/aeo_geo/README.md) (`7 / 12` infra-only baseline -> `12 / 12` combined decisions, `6 / 6` integration tests passing in `0.13s`).
+Run: `python3 integrations/aeo_geo/run_example.py --eval` (or `python3 -m pytest -v tests/test_aeo_geo_integration.py`).
+Limits: Evaluates declarative workspace manifests and `aeo_geo` public pack/watch JSON files offline without querying live AWS APIs or hosted compliance endpoints.
+
