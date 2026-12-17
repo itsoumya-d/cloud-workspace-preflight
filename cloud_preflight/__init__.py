@@ -35,6 +35,12 @@ from .customer_identity_mesh import (
 from .dataform_warehouse import audit_warehouse_transform, extract_warehouse_transform_spec
 from .gitops_k8s import audit_gitops_infra, extract_gitops_infra_spec
 from .media_inference import audit_media_inference, extract_media_inference_spec
+from .mobile_release import (
+    audit_mobile_release,
+    audit_mobile_release_file,
+    evaluate_mobile_release_suite,
+    extract_mobile_release_spec,
+)
 from .platform_pipeline import (
     audit_platform_pipeline,
     audit_platform_pipeline_file,

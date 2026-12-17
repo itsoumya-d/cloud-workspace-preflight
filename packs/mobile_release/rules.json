@@ -1,0 +1,56 @@
+{
+  "pack": "mobile_release",
+  "version": "1.0.0",
+  "rules": [
+    {
+      "id": "MOB-001",
+      "severity": "critical",
+      "weight": 25,
+      "kind": "require_true",
+      "field": "mobile_perf_budget_ok",
+      "message": "Mobile release must keep cold start <= 2000ms, frames over 16ms <= 2.0%, and bundle <= 50MB.",
+      "remediation": "Set performance.coldStartMs <= 2000, slowFramePct in 0..2.0, and bundleSizeMb in 0.1..50.0.",
+      "source_url": "https://developer.android.com/topic/performance/vitals/launch-time"
+    },
+    {
+      "id": "MOB-002",
+      "severity": "critical",
+      "weight": 25,
+      "kind": "require_true",
+      "field": "mobile_security_owasp_ok",
+      "message": "Mobile build must enforce TLS pinning, encrypted Keychain/Keystore storage, OAuth2+PKCE or biometrics, and zero embedded secrets.",
+      "remediation": "Enable security.tlsPinningEnabled, keystoreEncryptionEnabled, authPkceOrBiometric, and remove hardcoded keys.",
+      "source_url": "https://mas.owasp.org/MASVS/"
+    },
+    {
+      "id": "MOB-003",
+      "severity": "high",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "mobile_a11y_ready_ok",
+      "message": "Screens must keep 100% accessibility labels, WCAG >= 4.5 contrast ratio, and dynamic text scaling.",
+      "remediation": "Set accessibility.labelsCoveragePct == 100, minContrastRatio >= 4.5, and textScalingSupported=true.",
+      "source_url": "https://www.w3.org/WAI/WCAG21/quickref/"
+    },
+    {
+      "id": "MOB-004",
+      "severity": "high",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "mobile_offline_battery_ok",
+      "message": "Offline sync must encrypt cached storage, set sync interval >= 300s, cache TTL 60..86400s, and cap backoff retries 1..5.",
+      "remediation": "Set offline.encryptedCache=true, cacheTtlSeconds in 60..86400, syncIntervalSeconds >= 300, maxBackoffRetries in 1..5.",
+      "source_url": "https://developer.android.com/topic/performance/power"
+    },
+    {
+      "id": "MOB-005",
+      "severity": "high",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "mobile_ci_release_ok",
+      "message": "Release pipeline requires >= 80% test coverage, green CI, signed binary, and canary rollout 1..25%.",
+      "remediation": "Set release.testCoveragePct >= 80, ciChecksGreen=true, signedBuild=true, and rolloutPercent in 1..25.",
+      "source_url": "https://developer.android.com/distribute/best-practices/launch/launch-checklist"
+    }
+  ]
+}
