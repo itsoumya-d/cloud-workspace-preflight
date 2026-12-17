@@ -1,0 +1,39 @@
+{
+  "country": "sg",
+  "name": "Singapore",
+  "rules_as_of": "2026-12-04",
+  "rules": [
+    {
+      "id": "SG-PDPA-ACCOUNTABILITY-DPO",
+      "decides": "Whether the organisation designates a Data Protection Officer (DPO) with public business contact details and publishes personal-data protection policies and notification purposes under PDPA Accountability & Notification obligations",
+      "values": {
+        "require_designated_dpo": true,
+        "require_privacy_policy_link": true,
+        "require_notice_at_collection": true
+      },
+      "source_url": "https://www.pdpc.gov.sg/data-protection-obligations",
+      "checked_on": "2026-12-04"
+    },
+    {
+      "id": "SG-IRAS-GST-PRICE-DISPLAY",
+      "decides": "Whether a GST-registered public website offering goods or services online displays prices inclusive of GST (e.g. $109 w/GST rather than GST-exclusive '$100 + 9% GST')",
+      "values": {
+        "applies_when_selling_online": true,
+        "require_gst_inclusive_display": true,
+        "prevailing_gst_rate": 0.09
+      },
+      "source_url": "https://www.iras.gov.sg/taxes/goods-services-tax-(gst)/basics-of-gst/invoicing-price-display-and-record-keeping/displaying-and-quoting-prices",
+      "checked_on": "2026-12-04"
+    },
+    {
+      "id": "SG-PDPA-26D-BREACH-72H",
+      "decides": "Whether the organisation's incident response SLA notifies the PDPC no later than 3 calendar days (72 hours) after determining a data breach is notifiable (significant harm or >= 500 individuals)",
+      "values": {
+        "max_notification_hours": 72,
+        "significant_scale_threshold_individuals": 500
+      },
+      "source_url": "https://www.pdpc.gov.sg/organisations/e-services/report-your-organisations-data-breach",
+      "checked_on": "2026-12-04"
+    }
+  ]
+}

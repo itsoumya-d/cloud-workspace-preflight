@@ -1,0 +1,26 @@
+{
+  "checked_on": "2026-12-16",
+  "sources": {
+    "https://www.pdpc.gov.sg/data-protection-obligations": {
+      "country": "sg",
+      "rule_ids": ["SG-PDPA-ACCOUNTABILITY-DPO"],
+      "last_changed_on": "2026-12-04",
+      "last_checked_on": "2026-12-16",
+      "status": "ok"
+    },
+    "https://www.iras.gov.sg/taxes/goods-services-tax-(gst)/basics-of-gst/invoicing-price-display-and-record-keeping/displaying-and-quoting-prices": {
+      "country": "sg",
+      "rule_ids": ["SG-IRAS-GST-PRICE-DISPLAY"],
+      "last_changed_on": "2026-12-04",
+      "last_checked_on": "2026-12-16",
+      "status": "ok"
+    },
+    "https://www.pdpc.gov.sg/organisations/e-services/report-your-organisations-data-breach": {
+      "country": "sg",
+      "rule_ids": ["SG-PDPA-26D-BREACH-72H"],
+      "last_changed_on": "2026-12-04",
+      "last_checked_on": "2026-12-16",
+      "status": "ok"
+    }
+  }
+}
