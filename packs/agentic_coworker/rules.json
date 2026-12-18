@@ -1,0 +1,67 @@
+{
+  "pack": "agentic_coworker",
+  "version": "1.0.0",
+  "rules": [
+    {
+      "id": "ACW-001",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "orchestrator_loop_bounded",
+      "message": "Agent orchestrator must enable checkpointing, idempotent resume keys, DLQ fallback, and maxRecursionLimit in 1..25.",
+      "remediation": "Enable orchestrator.checkpointingEnabled, idempotentResumeKey, non-empty deadLetterFallback, and maxRecursionLimit in 1..25.",
+      "source_url": "https://langchain-ai.github.io/langgraph/concepts/persistence/"
+    },
+    {
+      "id": "ACW-002",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "protocols_mcp_a2a_scoped",
+      "message": "MCP and A2A interfaces must pin server versions, scope allowedTools, require signed A2A tokens, and forbid unbounded tools.",
+      "remediation": "Set a2aSignedTokens=true, allowUnboundedTools=false, non-empty allowedTools[], and pinned versions on all MCP servers.",
+      "source_url": "https://modelcontextprotocol.io/docs/concepts/tools"
+    },
+    {
+      "id": "ACW-003",
+      "severity": "high",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "guardrails_isolation_enforced",
+      "message": "Coworker workflows must enforce human approval on mutations, tenant isolation, and secret redaction.",
+      "remediation": "Enable guardrails.humanApprovalRequired, tenantIsolationEnabled, and secretRedactionEnabled.",
+      "source_url": "https://genai.owasp.org/llm-top-10/"
+    },
+    {
+      "id": "ACW-004",
+      "severity": "high",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "fullstack_k8s_ready",
+      "message": "Full-stack React/Python coworker runtime must configure health probes, non-root Kubernetes pods, and bounded CPU/memory.",
+      "remediation": "Set supported frontend/backend, /healthz|/readyz endpoint, k8sRunAsNonRoot=true, probesConfigured=true, and CPU >= 250m / Memory >= 512 MiB.",
+      "source_url": "https://kubernetes.io/docs/concepts/security/pod-security-standards/"
+    },
+    {
+      "id": "ACW-005",
+      "severity": "high",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "observability_eval_gated",
+      "message": "Production agent platforms require OpenTelemetry tracing, offline eval pass rate >= 90% over >= 10 cases, and no live LLM unit-test calls.",
+      "remediation": "Set otelTracingEnabled=true, offlineEvalPassRatePct >= 90, evalCaseCount >= 10, and liveLlmInUnitTests=false.",
+      "source_url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/"
+    },
+    {
+      "id": "ACW-006",
+      "severity": "critical",
+      "weight": 15,
+      "kind": "forbid_substring",
+      "field": "endpoint_urls",
+      "forbidden": "http://",
+      "message": "All coworker API, A2A peer, and MCP transport endpoints must enforce TLS (https://).",
+      "remediation": "Replace plain http:// URLs with https:// across protocols.mcpServers and endpoints.",
+      "source_url": "https://genai.owasp.org/llm-top-10/"
+    }
+  ]
+}

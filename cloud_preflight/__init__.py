@@ -6,6 +6,12 @@ from .agent_instructions import (
     evaluate_agent_instructions_suite,
     extract_agent_instructions_spec,
 )
+from .agentic_coworker import (
+    audit_agentic_coworker,
+    audit_agentic_coworker_file,
+    evaluate_agentic_coworker_suite,
+    extract_agentic_coworker_spec,
+)
 from .agentic_iac_remediation import (
     AgenticIaCReport,
     GitOpsReleaseGate,
@@ -79,6 +85,8 @@ __all__ = [
     "TerraformPlanChange",
     "audit_agent_instruction_file",
     "audit_agent_instructions",
+    "audit_agentic_coworker",
+    "audit_agentic_coworker_file",
     "audit_ai_platform",
     "audit_application_framework",
     "audit_application_framework_file",
@@ -103,12 +111,14 @@ __all__ = [
     "audit_workspace",
     "benchmark_agentic_iac_remediation",
     "evaluate_agent_instructions_suite",
+    "evaluate_agentic_coworker_suite",
     "evaluate_application_framework_suite",
     "evaluate_identity_mesh_suite",
     "evaluate_platform_pipeline_suite",
     "evaluate_production_readiness_suite",
     "evaluate_rag_llm_ops_suite",
     "extract_agent_instructions_spec",
+    "extract_agentic_coworker_spec",
     "extract_ai_platform_spec",
     "extract_application_framework_spec",
     "extract_api_gateway_qa_spec",
