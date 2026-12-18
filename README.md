@@ -498,3 +498,18 @@ python3 -m cloud_preflight.cli audit-mobile-release ./mobile-release.json
 Measured with `python3 -m pytest -v tests/test_mobile_release.py`: `flawed_score: 0` -> `hardened_score: 100` (`0 / 1 -> 1 / 1` passing release gate; `6 / 6` module specs and `198 / 198` total pytest tests passing in `10.85s`).
 Limits: Evaluates exported JSON release manifests offline without profiling live iOS/Android simulators or signing production app binaries.
 
+## Agentic Coworker & Multi-Agent Production Preflight (`agentic_coworker`)
+
+Platform engineers promoting knowledge-worker agents from prototype to Kubernetes production can audit LangGraph/ADK checkpointing & recursion limits (`1..25`), signed A2A & version-pinned MCP tool boundaries, human-in-the-loop/tenant guardrails, React + FastAPI/Flask Kubernetes probe/resource bounds, OpenTelemetry + offline eval gates (`>= 90%` across `>= 10` cases), and TLS-only endpoints with one command against [packs/agentic_coworker/rules.json](packs/agentic_coworker/rules.json).
+
+```bash
+python3 -m cloud_preflight.cli audit-agentic-coworker ./coworker-bundle.json --ledger ./coworker-ledger.jsonl
+```
+
+Measured with `python3 -m cloud_preflight.agentic_coworker` and `python3 -m pytest -v tests/test_agentic_coworker.py`:
+- Before (presence-only `orchestrator`/`runtime` check): `3 / 12` fixed cases scored accurately
+- After (`audit_agentic_coworker` enabled): **`12 / 12`** cases scored accurately (`7 / 7` tests passing in `0.15s`)
+
+### Limits
+- Validates normalized coworker JSON manifests offline without calling live Kubernetes APIs, executing live LLM evaluations, or probing remote MCP/A2A endpoints over the network.
+

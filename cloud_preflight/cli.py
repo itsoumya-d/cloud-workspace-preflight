@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from .agent_instructions import audit_agent_instruction_file, audit_agent_instructions
+from .agentic_coworker import audit_agentic_coworker
 from .ai_platform import audit_ai_platform
 from .application_framework import audit_application_framework
 from .api_gateway_qa import audit_api_gateway_qa
@@ -185,6 +186,12 @@ def main(argv: list[str] | None = None) -> int:
     mob_cmd.add_argument("--min-score", type=int, default=80, help="Minimum passing compliance score (0-100)")
     mob_cmd.add_argument("--ledger", type=Path, default=None, help="Optional JSONL audit ledger path")
 
+    acw_cmd = sub.add_parser("audit-agentic-coworker", help="Audit multi-agent coworker orchestration (LangGraph/MCP/A2A), FastAPI/React, and Kubernetes readiness")
+    acw_cmd.add_argument("bundle", type=Path, help="Path to agentic coworker JSON bundle")
+    acw_cmd.add_argument("--pack", action="append", dest="packs", default=None, help="Optional pack list (defaults to agentic_coworker)")
+    acw_cmd.add_argument("--min-score", type=int, default=100, help="Minimum passing compliance score (0-100)")
+    acw_cmd.add_argument("--ledger", type=Path, default=None, help="Optional JSONL audit ledger path")
+
     args = parser.parse_args(argv)
     try:
         if args.command == "list-packs":
@@ -261,6 +268,9 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "audit-app-framework":
             bundle = load_workspace_spec(args.bundle)
             report = audit_application_framework(bundle, target_name=args.bundle.name, packs=args.packs, min_score=args.min_score)
+        elif args.command == "audit-agentic-coworker":
+            bundle = load_workspace_spec(args.bundle)
+            report = audit_agentic_coworker(bundle, target_name=args.bundle.name, packs=args.packs, min_score=args.min_score)
         else:
             spec = load_workspace_spec(args.manifest)
             report = audit_workspace(
