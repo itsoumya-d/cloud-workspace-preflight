@@ -513,3 +513,9 @@ Measured with `python3 -m cloud_preflight.agentic_coworker` and `python3 -m pyte
 ### Limits
 - Validates normalized coworker JSON manifests offline without calling live Kubernetes APIs, executing live LLM evaluations, or probing remote MCP/A2A endpoints over the network.
 
+## Integration: `cloud-workspace-preflight` + `survey-analytics-privacy-runtime`
+
+Together, `cloud-workspace-preflight` and `survey-analytics-privacy-runtime` combine infrastructure security audits (`audit_workspace`) with jurisdiction privacy-runtime rules (`k_anonymity`, `log_retention_days`, `minor_age_years`, plus optional `watch/latest.json` freshness) over `survey-analytics-privacy-runtime`'s public `data/packs/<country>/rules.json` files via [`integrations/survey-analytics-privacy-runtime`](integrations/survey-analytics-privacy-runtime/README.md) (`7/12` infra-only -> `12/12` combined).
+Run: `python3 integrations/survey-analytics-privacy-runtime/run_example.py --eval` (`python3 -m pytest -v tests/test_survey_privacy_runtime_integration.py`).
+
+
