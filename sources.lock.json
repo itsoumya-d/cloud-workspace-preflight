@@ -77,6 +77,10 @@
     "customer_identity_mesh": {
       "file": "packs/customer_identity_mesh/rules.json",
       "source_url": "https://docs.getdbt.com/docs/mesh/govern/model-contracts"
+    },
+    "aks_workloads": {
+      "file": "packs/aks_workloads/rules.json",
+      "source_url": "https://learn.microsoft.com/en-us/azure/aks/cluster-container-registry-integration"
     }
   }
 }

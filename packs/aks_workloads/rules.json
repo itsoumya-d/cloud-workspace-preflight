@@ -1,0 +1,66 @@
+{
+  "pack": "aks_workloads",
+  "version": "1.0.0",
+  "rules": [
+    {
+      "id": "AKS-ACR-001",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "acr_managed_identity_pull",
+      "message": "AKS nodes must pull container images from private ACR via Managed Identity or workload identity without adminUserEnabled.",
+      "remediation": "Set registry.acrAdminUserEnabled = false and grant AcrPull to the AKS kubelet/workload managed identity.",
+      "source_url": "https://learn.microsoft.com/en-us/azure/aks/cluster-container-registry-integration"
+    },
+    {
+      "id": "AKS-IMG-002",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "immutable_non_root_containers",
+      "message": "Every AKS container must pin an immutable non-:latest image tag/digest with runAsNonRoot = true and allowPrivilegeEscalation = false.",
+      "remediation": "Pin image tags or @sha256 digests and set securityContext.runAsNonRoot = true and allowPrivilegeEscalation = false.",
+      "source_url": "https://learn.microsoft.com/en-us/azure/aks/developer-best-practices-pod-security"
+    },
+    {
+      "id": "AKS-RES-003",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "probes_and_bounds_defined",
+      "message": "Every AKS container must define readinessProbe, livenessProbe, and explicit CPU/memory requests and limits.",
+      "remediation": "Configure readinessProbe, livenessProbe, resources.requests, and resources.limits on all deployment containers.",
+      "source_url": "https://learn.microsoft.com/en-us/azure/aks/developer-best-practices-resource-management"
+    },
+    {
+      "id": "AKS-HA-004",
+      "severity": "high",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "multi_replica_pdb_configured",
+      "message": "Production AKS deployments must run >= 2 replicas across availability zones with a PodDisruptionBudget.",
+      "remediation": "Set minReplicas >= 2, availabilityZones >= 2, and a non-zero PodDisruptionBudget per deployment.",
+      "source_url": "https://learn.microsoft.com/en-us/azure/aks/operator-best-practices-scheduler"
+    },
+    {
+      "id": "AKS-ASYNC-005",
+      "severity": "high",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "async_worker_idempotency_ready",
+      "message": "Azure Service Bus and Redis async workers must enforce bounded retries (1..10), dead-letter queues, and idempotency keys.",
+      "remediation": "Configure maxRetries between 1 and 10, deadLetteringEnabled = true, and idempotencyKeyRequired = true on each worker.",
+      "source_url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-dead-letter-queues"
+    },
+    {
+      "id": "AKS-OBS-006",
+      "severity": "medium",
+      "weight": 10,
+      "kind": "require_positive_number",
+      "field": "log_analytics_retention_days",
+      "message": "AKS Container Insights Log Analytics retention must be configured (> 0 days).",
+      "remediation": "Set observability.logAnalyticsRetentionDays to a positive integer such as 30 or 90.",
+      "source_url": "https://learn.microsoft.com/en-us/azure/azure-monitor/containers/container-insights-overview"
+    }
+  ]
+}
