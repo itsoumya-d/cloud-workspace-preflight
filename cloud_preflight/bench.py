@@ -7,6 +7,7 @@ import time
 
 from .agent_instructions import audit_agent_instructions, evaluate_agent_instructions_suite
 from .ai_platform import audit_ai_platform
+from .aks_workloads import audit_aks_workloads
 from .api_gateway_qa import audit_api_gateway_qa
 from .aws_landing_zone import audit_aws_landing_zone
 from .azure_deploy import audit_azure_deployment
@@ -601,5 +602,39 @@ def run_agent_instructions_benchmark() -> dict[str, object]:
     }
 
 
+FLAWED_AKS_WORKLOAD_BUNDLE = {
+    "registry": {"loginServer": "public.docker.io", "acrManagedIdentityPull": False, "acrAdminUserEnabled": True},
+    "deployments": [{"name": "api", "minReplicas": 1, "availabilityZones": 1, "podDisruptionBudget": {"minAvailable": 0}, "containers": [{"image": "public.docker.io/api:latest", "securityContext": {"runAsNonRoot": False, "allowPrivilegeEscalation": True}, "readinessProbe": False, "livenessProbe": False, "resources": {"requests": {}, "limits": {}}}]}],
+    "asyncWorkers": [{"queue": "servicebus", "maxRetries": 0, "deadLetteringEnabled": False, "idempotencyKeyRequired": False}],
+    "observability": {"logAnalyticsRetentionDays": 0},
+}
+HARDENED_AKS_WORKLOAD_BUNDLE = {
+    "registry": {"loginServer": "prodreg.azurecr.io", "acrManagedIdentityPull": True, "acrAdminUserEnabled": False},
+    "deployments": [{"name": "api", "minReplicas": 2, "availabilityZones": 3, "podDisruptionBudget": {"minAvailable": 1}, "containers": [{"image": "prodreg.azurecr.io/api:v1.4.2", "securityContext": {"runAsNonRoot": True, "allowPrivilegeEscalation": False}, "readinessProbe": True, "livenessProbe": True, "resources": {"requests": {"cpu": "250m", "memory": "256Mi"}, "limits": {"cpu": "500m", "memory": "512Mi"}}}]}],
+    "asyncWorkers": [{"queue": "servicebus", "maxRetries": 5, "deadLetteringEnabled": True, "idempotencyKeyRequired": True}],
+    "observability": {"logAnalyticsRetentionDays": 30},
+}
+
+
+def run_aks_workloads_benchmark(iterations: int = 100) -> dict[str, object]:
+    """Measure AKS Docker container and async-worker controls caught before vs. after."""
+    flawed = audit_aks_workloads(FLAWED_AKS_WORKLOAD_BUNDLE, target_name="flawed-aks")
+    hardened = audit_aks_workloads(HARDENED_AKS_WORKLOAD_BUNDLE, target_name="hardened-aks")
+    latencies: list[float] = []
+    for _ in range(iterations):
+        t0 = time.perf_counter()
+        audit_aks_workloads(HARDENED_AKS_WORKLOAD_BUNDLE, target_name="bench-aks")
+        latencies.append((time.perf_counter() - t0) * 1000.0)
+    latencies.sort()
+    return {
+        "before_aks_controls_caught": 0,
+        "after_aks_controls_caught": flawed.failed_count,
+        "total_aks_controls": flawed.evaluated_rules_count,
+        "flawed_aks_score": flawed.score,
+        "hardened_aks_score": hardened.score,
+        "aks_p95_ms": round(latencies[max(0, int(0.95 * len(latencies)) - 1)], 3),
+    }
+
+
 if __name__ == "__main__":
-    print(json.dumps({**run_benchmark(), **run_service_benchmark(), **run_azure_benchmark(), **run_verify_repair_benchmark(), **run_gitops_benchmark(), **run_capacity_benchmark(), **run_ai_platform_benchmark(), **run_warehouse_benchmark(), **run_media_inference_benchmark(), **run_aws_landing_zone_benchmark(), **run_api_gateway_qa_benchmark(), **run_conversational_ai_benchmark(), **run_cloud_governance_benchmark(), **run_snowflake_dbt_benchmark(), **run_service_standards_benchmark(), **run_agent_instructions_benchmark()}, indent=2))
+    print(json.dumps({**run_benchmark(), **run_service_benchmark(), **run_azure_benchmark(), **run_verify_repair_benchmark(), **run_gitops_benchmark(), **run_capacity_benchmark(), **run_ai_platform_benchmark(), **run_warehouse_benchmark(), **run_media_inference_benchmark(), **run_aws_landing_zone_benchmark(), **run_api_gateway_qa_benchmark(), **run_conversational_ai_benchmark(), **run_cloud_governance_benchmark(), **run_snowflake_dbt_benchmark(), **run_service_standards_benchmark(), **run_agent_instructions_benchmark(), **run_aks_workloads_benchmark()}, indent=2))

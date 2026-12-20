@@ -10,6 +10,7 @@ from pathlib import Path
 from .agent_instructions import audit_agent_instruction_file, audit_agent_instructions
 from .agentic_coworker import audit_agentic_coworker
 from .ai_platform import audit_ai_platform
+from .aks_workloads import audit_aks_workloads
 from .application_framework import audit_application_framework
 from .api_gateway_qa import audit_api_gateway_qa
 from .aws_landing_zone import audit_aws_landing_zone
@@ -192,6 +193,12 @@ def main(argv: list[str] | None = None) -> int:
     acw_cmd.add_argument("--min-score", type=int, default=100, help="Minimum passing compliance score (0-100)")
     acw_cmd.add_argument("--ledger", type=Path, default=None, help="Optional JSONL audit ledger path")
 
+    aks_cmd = sub.add_parser("audit-aks-workloads", help="Audit Azure ACR, AKS Kubernetes container workloads, and async workers against aks_workloads")
+    aks_cmd.add_argument("bundle", type=Path, help="Path to AKS workload release bundle JSON")
+    aks_cmd.add_argument("--pack", action="append", dest="packs", default=None, help="Optional pack list (defaults to aks_workloads)")
+    aks_cmd.add_argument("--min-score", type=int, default=80, help="Minimum passing compliance score (0-100)")
+    aks_cmd.add_argument("--ledger", type=Path, default=None, help="Optional JSONL audit ledger path")
+
     args = parser.parse_args(argv)
     try:
         if args.command == "list-packs":
@@ -271,6 +278,9 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "audit-agentic-coworker":
             bundle = load_workspace_spec(args.bundle)
             report = audit_agentic_coworker(bundle, target_name=args.bundle.name, packs=args.packs, min_score=args.min_score)
+        elif args.command == "audit-aks-workloads":
+            bundle = load_workspace_spec(args.bundle)
+            report = audit_aks_workloads(bundle, target_name=args.bundle.name, packs=args.packs, min_score=args.min_score)
         else:
             spec = load_workspace_spec(args.manifest)
             report = audit_workspace(

@@ -20,6 +20,7 @@ from .agentic_iac_remediation import (
     benchmark_agentic_iac_remediation,
     plan_agentic_iac_remediation,
 )
+from .aks_workloads import audit_aks_workloads, extract_aks_workloads_spec
 from .ai_platform import audit_ai_platform, extract_ai_platform_spec
 from .application_framework import (
     audit_application_framework,
@@ -87,6 +88,7 @@ __all__ = [
     "audit_agent_instructions",
     "audit_agentic_coworker",
     "audit_agentic_coworker_file",
+    "audit_aks_workloads",
     "audit_ai_platform",
     "audit_application_framework",
     "audit_application_framework_file",
@@ -119,6 +121,7 @@ __all__ = [
     "evaluate_rag_llm_ops_suite",
     "extract_agent_instructions_spec",
     "extract_agentic_coworker_spec",
+    "extract_aks_workloads_spec",
     "extract_ai_platform_spec",
     "extract_application_framework_spec",
     "extract_api_gateway_qa_spec",

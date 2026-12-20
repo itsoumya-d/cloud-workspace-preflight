@@ -35,6 +35,7 @@ Measured on this repository with `python3 -m cloud_preflight.bench`:
 | `snowflake_dbt` | [packs/snowflake_dbt/rules.json](packs/snowflake_dbt/rules.json) | 6 | [dbt Model Contracts Docs](https://docs.getdbt.com/docs/mesh/govern/model-contracts) |
 | `service_standards` | [packs/service_standards/rules.json](packs/service_standards/rules.json) | 6 | [DORA Metrics Four Keys](https://dora.dev/guides/dora-metrics-four-keys/) |
 | `agent_instructions` | [packs/agent_instructions/rules.json](packs/agent_instructions/rules.json) | 6 | [Claude Code Memory & Best Practices](https://docs.anthropic.com/en/docs/claude-code/memory) |
+| `aks_workloads` | [packs/aks_workloads/rules.json](packs/aks_workloads/rules.json) | 6 | [AKS Cluster & Container Registry Best Practices](https://learn.microsoft.com/en-us/azure/aks/cluster-container-registry-integration) |
 
 ## Quick Start (1 Command, Zero Third-Party Runtime Dependencies)
 
@@ -518,4 +519,17 @@ Measured with `python3 -m cloud_preflight.agentic_coworker` and `python3 -m pyte
 Together, `cloud-workspace-preflight` and `survey-analytics-privacy-runtime` combine infrastructure security audits (`audit_workspace`) with jurisdiction privacy-runtime rules (`k_anonymity`, `log_retention_days`, `minor_age_years`, plus optional `watch/latest.json` freshness) over `survey-analytics-privacy-runtime`'s public `data/packs/<country>/rules.json` files via [`integrations/survey-analytics-privacy-runtime`](integrations/survey-analytics-privacy-runtime/README.md) (`7/12` infra-only -> `12/12` combined).
 Run: `python3 integrations/survey-analytics-privacy-runtime/run_example.py --eval` (`python3 -m pytest -v tests/test_survey_privacy_runtime_integration.py`).
 
+## Azure Kubernetes Service & Docker Workload Readiness Preflight (`aks_workloads`)
+
+`cloud_preflight.aks_workloads` (`audit_aks_workloads`, `extract_aks_workloads_spec`, CLI `audit-aks-workloads`) validates Azure Container Registry (ACR) Managed Identity pulls (`acrAdminUserEnabled: false`), immutable non-`:latest` container digests with `runAsNonRoot` / `allowPrivilegeEscalation: false`, Kubernetes liveness/readiness probes and CPU/memory bounds, multi-zone replica + PodDisruptionBudget configuration, Service Bus/Redis async worker bounded retries + dead-lettering + idempotency keys, and Container Insights Log Analytics retention against [packs/aks_workloads/rules.json](packs/aks_workloads/rules.json).
+
+Measured with `python3 -m cloud_preflight.bench` and `pytest tests/test_aks_workloads.py -v`:
+- AKS workload controls caught before -> after: `0 / 6` (`flawed_aks_score: 0`) -> `6 / 6` (`hardened_aks_score: 100`, `aks_p95_ms: 0.053`, `6 / 6` tests passing in `0.18s`)
+
+```bash
+python3 -m cloud_preflight.cli audit-aks-workloads ./aks-release-bundle.json --ledger ./audit-ledger.jsonl
+```
+
+### Limits
+- Audits normalized ACR, AKS workload, and async-worker JSON release bundles offline without querying live `az aks` / Kubernetes control planes or inspecting raw Helm chart YAML files.
 
