@@ -37,6 +37,8 @@ def test_validation_guards() -> None:
     with pytest.raises(PreflightConfigError):
         SloTarget("api", 99.9, 0.0)
     with pytest.raises(PreflightConfigError):
+        SloTarget("api", float("nan"), 250.0)
+    with pytest.raises(PreflightConfigError):
         SloTarget("api", 99.9, 250.0, page_fast_burn=0.0)
     with pytest.raises(PreflightConfigError):
         ServiceWindowMetrics(-0.1, 0.0, 0.0, 100.0)
@@ -82,7 +84,7 @@ def test_multi_window_page_alert_and_platform_posture_findings() -> None:
     assert res.alert_severity == AlertSeverity.PAGE
     assert res.freeze_deployments is True
     assert res.latency_breached is True
-    assert len(res.findings) == 9
+    assert len(res.findings) == 10
     assert any("Log Analytics retention" in f for f in res.findings)
     assert any("terraform detected 3 drifted" in f for f in res.findings)
     assert any("overdue postmortem" in f for f in res.findings)
