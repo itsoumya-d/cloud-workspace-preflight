@@ -1,0 +1,219 @@
+{
+  "packs": ["aws", "k8s"],
+  "cases": [
+    {
+      "caseId": "c01-compliant-prod",
+      "expectApproved": true,
+      "manifest": {
+        "iam_actions": ["s3:GetObject"],
+        "ebs_encrypted": true,
+        "imdsv2_required": true,
+        "cpu_limit_millicores": 1000,
+        "run_as_non_root": true,
+        "model_proxy_auth_required": true
+      },
+      "gatewayEnvelope": {
+        "text": "Compliance summary verified.",
+        "provider": "openai",
+        "model": "gpt-4o",
+        "trace_id": "tr-001",
+        "audit_seq": 1,
+        "usage": { "prompt_tokens": 50, "completion_tokens": 20, "total_tokens": 70 },
+        "cost_usd": 0.001,
+        "latency_ms": 95.0
+      }
+    },
+    {
+      "caseId": "c02-compliant-staging",
+      "expectApproved": true,
+      "manifest": {
+        "iam_actions": ["logs:PutLogEvents"],
+        "ebs_encrypted": true,
+        "imdsv2_required": true,
+        "cpu_limit_millicores": 500,
+        "run_as_non_root": true,
+        "model_proxy_auth_required": true
+      },
+      "gatewayEnvelope": {
+        "text": "Routing check completed cleanly.",
+        "provider": "anthropic",
+        "model": "claude-3-5-sonnet",
+        "trace_id": "tr-002",
+        "audit_seq": 2,
+        "usage": { "prompt_tokens": 40, "completion_tokens": 15, "total_tokens": 55 },
+        "cost_usd": 0.0008,
+        "latency_ms": 80.0
+      }
+    },
+    {
+      "caseId": "c03-compliant-analytics",
+      "expectApproved": true,
+      "manifest": {
+        "iam_actions": ["kms:Decrypt"],
+        "ebs_encrypted": true,
+        "imdsv2_required": true,
+        "cpu_limit_millicores": 2000,
+        "run_as_non_root": true,
+        "model_proxy_auth_required": true
+      },
+      "gatewayEnvelope": {
+        "text": "Warehouse audit query returned approved schema.",
+        "provider": "openai",
+        "model": "gpt-4o",
+        "trace_id": "tr-003",
+        "audit_seq": 3,
+        "usage": { "prompt_tokens": 60, "completion_tokens": 18, "total_tokens": 78 },
+        "cost_usd": 0.0011,
+        "latency_ms": 110.0
+      }
+    },
+    {
+      "caseId": "c04-bad-infra-wildcard-iam",
+      "expectApproved": false,
+      "manifest": {
+        "iam_actions": ["s3:*"],
+        "ebs_encrypted": true,
+        "imdsv2_required": true,
+        "cpu_limit_millicores": 1000,
+        "run_as_non_root": true,
+        "model_proxy_auth_required": true
+      },
+      "gatewayEnvelope": {
+        "text": "Envelope OK but IAM policy violates least privilege.",
+        "provider": "openai",
+        "model": "gpt-4o",
+        "trace_id": "tr-004",
+        "audit_seq": 4,
+        "usage": { "prompt_tokens": 45, "completion_tokens": 14, "total_tokens": 59 },
+        "cost_usd": 0.0007,
+        "latency_ms": 75.0
+      }
+    },
+    {
+      "caseId": "c05-bad-infra-unencrypted-ebs",
+      "expectApproved": false,
+      "manifest": {
+        "iam_actions": ["s3:GetObject"],
+        "ebs_encrypted": false,
+        "imdsv2_required": false,
+        "cpu_limit_millicores": 0,
+        "run_as_non_root": false,
+        "model_proxy_auth_required": false
+      },
+      "gatewayEnvelope": {
+        "text": "Envelope valid despite insecure cluster.",
+        "provider": "anthropic",
+        "model": "claude-3-5-sonnet",
+        "trace_id": "tr-005",
+        "audit_seq": 5,
+        "usage": { "prompt_tokens": 35, "completion_tokens": 12, "total_tokens": 47 },
+        "cost_usd": 0.0006,
+        "latency_ms": 70.0
+      }
+    },
+    {
+      "caseId": "c06-good-infra-empty-completion",
+      "expectApproved": false,
+      "manifest": {
+        "iam_actions": ["s3:GetObject"],
+        "ebs_encrypted": true,
+        "imdsv2_required": true,
+        "cpu_limit_millicores": 1000,
+        "run_as_non_root": true,
+        "model_proxy_auth_required": true
+      },
+      "gatewayEnvelope": {
+        "text": "",
+        "provider": "",
+        "model": "gpt-4o",
+        "trace_id": "tr-006",
+        "audit_seq": 6,
+        "usage": { "prompt_tokens": 40, "completion_tokens": 0, "total_tokens": 40 },
+        "cost_usd": 0.0,
+        "latency_ms": 50.0
+      }
+    },
+    {
+      "caseId": "c07-good-infra-negative-usage-and-cost",
+      "expectApproved": false,
+      "manifest": {
+        "iam_actions": ["s3:GetObject"],
+        "ebs_encrypted": true,
+        "imdsv2_required": true,
+        "cpu_limit_millicores": 1000,
+        "run_as_non_root": true,
+        "model_proxy_auth_required": true
+      },
+      "gatewayEnvelope": {
+        "text": "Generated trace.",
+        "provider": "openai",
+        "model": "gpt-4o",
+        "trace_id": " ",
+        "audit_seq": 7,
+        "usage": { "prompt_tokens": -10, "completion_tokens": -5, "total_tokens": 99 },
+        "cost_usd": -0.05,
+        "latency_ms": -12.0
+      }
+    },
+    {
+      "caseId": "c08-good-infra-missing-envelope-fields",
+      "expectApproved": false,
+      "manifest": {
+        "iam_actions": ["s3:GetObject"],
+        "ebs_encrypted": true,
+        "imdsv2_required": true,
+        "cpu_limit_millicores": 1000,
+        "run_as_non_root": true,
+        "model_proxy_auth_required": true
+      },
+      "gatewayEnvelope": {
+        "text": "Partial telemetry response.",
+        "provider": "openai"
+      }
+    },
+    {
+      "caseId": "c09-good-infra-negative-cost-and-trace",
+      "expectApproved": false,
+      "manifest": {
+        "iam_actions": ["kms:Decrypt"],
+        "ebs_encrypted": true,
+        "imdsv2_required": true,
+        "cpu_limit_millicores": 1000,
+        "run_as_non_root": true,
+        "model_proxy_auth_required": true
+      },
+      "gatewayEnvelope": {
+        "text": "Cost meter and trace malformed.",
+        "provider": "openai",
+        "model": "gpt-4o",
+        "trace_id": " tr-009 ",
+        "audit_seq": 9,
+        "usage": { "prompt_tokens": 20, "completion_tokens": 10, "total_tokens": 30 },
+        "cost_usd": -0.002,
+        "latency_ms": 60.0
+      }
+    },
+    {
+      "caseId": "c10-good-infra-blank-trace-and-bad-tokens",
+      "expectApproved": false,
+      "manifest": {
+        "iam_actions": ["logs:PutLogEvents"],
+        "ebs_encrypted": true,
+        "imdsv2_required": true,
+        "cpu_limit_millicores": 1000,
+        "run_as_non_root": true,
+        "model_proxy_auth_required": true
+      },
+      "gatewayEnvelope": {
+        "text": "",
+        "provider": "anthropic",
+        "model": "claude-3-5-sonnet",
+        "trace_id": "",
+        "audit_seq": 10,
+        "usage": { "prompt_tokens": 10, "completion_tokens": -1, "total_tokens": 50 },
+        "cost_usd": 0.001,
+        "latency_ms": 40.0
+      }
+    }
+  ]
+}

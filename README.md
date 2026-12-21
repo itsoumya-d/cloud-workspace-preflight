@@ -543,3 +543,9 @@ python3 -m cloud_preflight.durable_agent_runtime && pytest tests/test_durable_ag
 
 Measured on the 12-case fixed suite: checkpoint-only baseline **4 / 12** -> `audit_durable_runtime` **12 / 12** (`7 / 7` tests passing). Limits: validates declarative JSON runtime specs offline with an injectable probe; does not connect to live object stores, KMS keys, or workflow schedulers.
 
+## Integration: `cloud-workspace-preflight` + `llm-control-plane`
+
+Together, `cloud-workspace-preflight` and [`llm-control-plane`](https://github.com/itsoumya-d/llm-control-plane) enforce both cloud infrastructure controls (`audit_workspace`) and LLM gateway compliance/audit-chain governance (`python3 -m llm_control_plane.cli health` and `verify --input`) via [`integrations/llm-control-plane`](integrations/llm-control-plane/README.md) (`5/10` infra-only -> `10/10` combined across the 10-case eval suite, `6/6` tests passing).
+Run: `python3 integrations/llm-control-plane/run_example.py --eval` (`pytest -v tests/test_llm_control_plane_integration.py`).
+
+
