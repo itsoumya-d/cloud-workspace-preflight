@@ -533,3 +533,13 @@ python3 -m cloud_preflight.cli audit-aks-workloads ./aks-release-bundle.json --l
 ### Limits
 - Audits normalized ACR, AKS workload, and async-worker JSON release bundles offline without querying live `az aks` / Kubernetes control planes or inspecting raw Helm chart YAML files.
 
+## Durable Agent Runtime & Memory Lifecycle Audit (`durable_agent_runtime`)
+
+`cloud_preflight.durable_agent_runtime` (`audit_durable_runtime`, `load_runtime_spec`, `run_durable_runtime_eval`) validates agent runtime configurations across checkpointing, bounded retries with backoff, finite per-step timeouts, deterministic replay, idempotency keys, state retention bounds, PII redaction, encryption at rest, and optional fail-closed `state_store_probe` health checks.
+
+```bash
+python3 -m cloud_preflight.durable_agent_runtime && pytest tests/test_durable_agent_runtime.py -v
+```
+
+Measured on the 12-case fixed suite: checkpoint-only baseline **4 / 12** -> `audit_durable_runtime` **12 / 12** (`7 / 7` tests passing). Limits: validates declarative JSON runtime specs offline with an injectable probe; does not connect to live object stores, KMS keys, or workflow schedulers.
+
