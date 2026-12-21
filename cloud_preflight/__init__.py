@@ -31,6 +31,16 @@ from .application_framework import (
 from .api_gateway_qa import audit_api_gateway_qa, extract_api_gateway_qa_spec
 from .aws_landing_zone import audit_aws_landing_zone, extract_aws_landing_zone_spec
 from .azure_deploy import audit_azure_deployment, extract_arm_deployment_spec
+from .azure_sre_slo import (
+    AlertSeverity,
+    AzurePlatformPosture,
+    AzureSreAuditReport,
+    ServiceWindowMetrics,
+    SloEvaluationResult,
+    SloTarget,
+    audit_azure_sre_suite,
+    evaluate_service_slo,
+)
 from .capacity_preflight import audit_capacity, extract_capacity_spec
 from .cloud_governance import audit_cloud_governance, extract_cloud_governance_spec
 from .conversational_ai import audit_conversational_ai, extract_conversational_ai_spec
@@ -146,4 +156,12 @@ __all__ = [
     "plan_agentic_iac_remediation",
     "repair_and_verify",
     "verify_report",
+    "AlertSeverity",
+    "AzurePlatformPosture",
+    "AzureSreAuditReport",
+    "ServiceWindowMetrics",
+    "SloEvaluationResult",
+    "SloTarget",
+    "audit_azure_sre_suite",
+    "evaluate_service_slo",
 ]
