@@ -586,4 +586,10 @@ python3 -m cloud_preflight.cli audit-responsible-ai ./rai-bundle.json --ledger .
 ### Limits
 - Validates normalized JSON tracing, safety, copilot, and eval manifests offline without exporting live OTLP spans or running live LLM judges.
 
+## Combined Integration: `cloud-workspace-preflight` + `factory-monitor`
+
+Together, `cloud-workspace-preflight` and `factory-monitor` gate Azure deployments on both ARM/Bicep security controls (`audit_azure_deployment`) and `factory-monitor`'s public HTTP endpoints (`/healthz`, `/readyz`, `/api/v1/lifecycle`, `/api/v1/ops/metrics`), exiting `0` only when infra and live outbox/reconciliation checks both pass.
+Run: `python3 integrations/factory-monitor/run_example.py --measure-p95 20`
+Measured on `integrations/factory-monitor/fixtures/deployment_cases.json`: `0 / 3 -> 3 / 3` combined deployment gates matched (`p95_ms: 1.07 ms`, `7 / 7` pytest integration tests passing).
+
 

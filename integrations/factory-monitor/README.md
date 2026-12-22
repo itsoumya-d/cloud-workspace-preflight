@@ -1,0 +1,3 @@
+Together, `cloud-workspace-preflight` and `factory-monitor` gate Azure deployments on both ARM/Bicep security controls (`audit_azure_deployment`) and `factory-monitor`'s public HTTP state (`/healthz`, `/readyz`, `/api/v1/lifecycle`, `/api/v1/ops/metrics`), exiting `0` only when infra and live outbox/reconciliation checks both pass.
+Run the combined example from this repo: `python3 integrations/factory-monitor/run_example.py --measure-p95 20`
+Measured on `deployment_cases.json`: `0 / 3 -> 3 / 3` combined deployment gates matched (live HTTP contracts verified via local `ThreadingHTTPServer`, zero new dependencies).

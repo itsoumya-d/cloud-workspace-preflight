@@ -1,0 +1,118 @@
+{
+  "cases": [
+    {
+      "case_id": "hardened_balanced",
+      "target_name": "factory-monitor-prod-sg",
+      "expected_combined_passed": true,
+      "arm_template": {
+        "diagnosticRetentionDays": 90,
+        "resources": [
+          {
+            "type": "Microsoft.Storage/storageAccounts",
+            "identity": { "type": "SystemAssigned" },
+            "properties": {
+              "supportsHttpsTrafficOnly": true,
+              "allowBlobPublicAccess": false,
+              "minimumTlsVersion": "TLS1_2"
+            }
+          },
+          {
+            "type": "Microsoft.Web/sites",
+            "identity": { "type": "SystemAssigned" },
+            "properties": {
+              "httpsOnly": true,
+              "siteConfig": { "minTlsVersion": "1.2" }
+            }
+          },
+          {
+            "type": "Microsoft.KeyVault/vaults",
+            "identity": { "type": "SystemAssigned" },
+            "properties": {
+              "enableRbacAuthorization": true
+            }
+          }
+        ]
+      },
+      "ops_snapshot": {
+        "health_status": "ok",
+        "ready": true,
+        "lifecycle_state": "running",
+        "sites": 4,
+        "outbox_pending": 3,
+        "outbox_dead_letter": 0,
+        "reconciliation_variances": 0
+      }
+    },
+    {
+      "case_id": "unready_deadletter_flawed_azure",
+      "target_name": "factory-monitor-staging-flawed",
+      "expected_combined_passed": false,
+      "arm_template": {
+        "diagnosticRetentionDays": 7,
+        "resources": [
+          {
+            "type": "Microsoft.Storage/storageAccounts",
+            "identity": { "type": "None" },
+            "properties": {
+              "supportsHttpsTrafficOnly": false,
+              "allowBlobPublicAccess": true,
+              "minimumTlsVersion": "TLS1_0"
+            }
+          }
+        ]
+      },
+      "ops_snapshot": {
+        "health_status": "ok",
+        "ready": false,
+        "lifecycle_state": "degraded",
+        "sites": 2,
+        "outbox_pending": 140,
+        "outbox_dead_letter": 4,
+        "reconciliation_variances": 2
+      }
+    },
+    {
+      "case_id": "clean_azure_degraded_ops",
+      "target_name": "factory-monitor-prod-variance",
+      "expected_combined_passed": false,
+      "arm_template": {
+        "diagnosticRetentionDays": 90,
+        "resources": [
+          {
+            "type": "Microsoft.Storage/storageAccounts",
+            "identity": { "type": "SystemAssigned" },
+            "properties": {
+              "supportsHttpsTrafficOnly": true,
+              "allowBlobPublicAccess": false,
+              "minimumTlsVersion": "TLS1_2"
+            }
+          },
+          {
+            "type": "Microsoft.Web/sites",
+            "identity": { "type": "SystemAssigned" },
+            "properties": {
+              "httpsOnly": true,
+              "siteConfig": { "minTlsVersion": "1.2" }
+            }
+          },
+          {
+            "type": "Microsoft.KeyVault/vaults",
+            "identity": { "type": "SystemAssigned" },
+            "properties": {
+              "enableRbacAuthorization": true
+            }
+          }
+        ]
+      },
+      "ops_snapshot": {
+        "health_status": "ok",
+        "ready": true,
+        "lifecycle_state": "running",
+        "sites": 4,
+        "outbox_pending": 12,
+        "outbox_dead_letter": 1,
+        "reconciliation_variances": 1
+      }
+    }
+  ]
+}
