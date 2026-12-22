@@ -1,0 +1,67 @@
+{
+  "pack": "responsible_ai_tracing",
+  "version": "1.0.0",
+  "rules": [
+    {
+      "id": "RAI-TRACE-001",
+      "severity": "critical",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "trace_telemetry_valid",
+      "message": "OpenTelemetry GenAI tracing must be enabled with required span attributes, positive samplingRate <= 1.0, and spanExporterTimeoutMs <= 10000.",
+      "remediation": "Enable tracing.otelEnabled, include gen_ai.system/request.model/usage token attributes, and bound samplingRate and spanExporterTimeoutMs.",
+      "source_url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/"
+    },
+    {
+      "id": "RAI-PII-001",
+      "severity": "critical",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "pii_redaction_gate_valid",
+      "message": "Telemetry exporters must enable redactBeforeExport with non-empty blockedPatterns and disable rawPromptLogging.",
+      "remediation": "Set privacy.redactBeforeExport = true, list blockedPatterns, and set privacy.rawPromptLogging = false.",
+      "source_url": "https://genai.owasp.org/llm-top-10/"
+    },
+    {
+      "id": "RAI-SAFE-001",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "safety_guardrails_valid",
+      "message": "Responsible AI guardrails must cap maxToxicityScore <= 0.35, enable biasAuditEnabled and humanApprovalForMutations, and set fallbackBehavior.",
+      "remediation": "Set safety.maxToxicityScore in (0, 0.35], enable biasAuditEnabled and humanApprovalForMutations, and pick refuse/escalate/safe_default.",
+      "source_url": "https://www.nist.gov/itl/ai-risk-management-framework"
+    },
+    {
+      "id": "RAI-COPILOT-001",
+      "severity": "critical",
+      "weight": 15,
+      "kind": "require_true",
+      "field": "copilot_tool_scope_valid",
+      "message": "Internal copilots must declare non-wildcard allowedTools, maxToolSteps in 1..10, and sandboxedExecution = true.",
+      "remediation": "List explicit tool names in copilot.allowedTools (no '*'), bound maxToolSteps <= 10, and enable sandboxedExecution.",
+      "source_url": "https://genai.owasp.org/llm-top-10/"
+    },
+    {
+      "id": "RAI-EVAL-001",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "responsible_eval_gate_valid",
+      "message": "Evaluation gate must run >= 12 fixed goldenDatasetCount cases with minGroundednessScore >= 0.85, regressionBlockEnabled = true, and integer seed.",
+      "remediation": "Set evaluation.goldenDatasetCount >= 12, minGroundednessScore >= 0.85, regressionBlockEnabled = true, and an integer seed.",
+      "source_url": "https://www.nist.gov/itl/ai-risk-management-framework"
+    },
+    {
+      "id": "RAI-END-001",
+      "severity": "critical",
+      "weight": 15,
+      "kind": "forbid_substring",
+      "field": "collector_endpoint_urls",
+      "forbidden": "http://",
+      "message": "OpenTelemetry collector endpoints must use TLS (https://) instead of plain http://.",
+      "remediation": "Replace http:// with https:// in tracing.collectorEndpoint.",
+      "source_url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/"
+    }
+  ]
+}

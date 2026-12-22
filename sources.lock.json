@@ -81,6 +81,10 @@
     "aks_workloads": {
       "file": "packs/aks_workloads/rules.json",
       "source_url": "https://learn.microsoft.com/en-us/azure/aks/cluster-container-registry-integration"
+    },
+    "responsible_ai_tracing": {
+      "file": "packs/responsible_ai_tracing/rules.json",
+      "source_url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/"
     }
   }
 }

@@ -71,6 +71,11 @@ from .production_readiness import (
     extract_production_readiness_spec,
 )
 from .rag_llm_ops import audit_rag_llm_ops, evaluate_rag_llm_ops_suite, extract_rag_llm_ops_spec
+from .responsible_ai_tracing import (
+    audit_responsible_ai_tracing,
+    evaluate_responsible_ai_suite,
+    extract_responsible_ai_spec,
+)
 from .preflight import (
     PreflightConfigError,
     PreflightFinding,
@@ -117,6 +122,7 @@ __all__ = [
     "audit_production_readiness",
     "audit_production_readiness_file",
     "audit_rag_llm_ops",
+    "audit_responsible_ai_tracing",
     "audit_service_standards",
     "audit_snowflake_dbt",
     "audit_warehouse_transform",
@@ -129,6 +135,7 @@ __all__ = [
     "evaluate_platform_pipeline_suite",
     "evaluate_production_readiness_suite",
     "evaluate_rag_llm_ops_suite",
+    "evaluate_responsible_ai_suite",
     "extract_agent_instructions_spec",
     "extract_agentic_coworker_spec",
     "extract_aks_workloads_spec",
@@ -147,6 +154,7 @@ __all__ = [
     "extract_platform_pipeline_spec",
     "extract_production_readiness_spec",
     "extract_rag_llm_ops_spec",
+    "extract_responsible_ai_spec",
     "extract_service_standards_spec",
     "extract_snowflake_dbt_spec",
     "extract_warehouse_transform_spec",
