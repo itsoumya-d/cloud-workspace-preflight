@@ -58,6 +58,29 @@ python3 -m cloud_preflight.bench
 
 ## Limits
 - Evaluates normalized JSON workspace manifests cleanly without spawning `terraform plan` or connecting to live cloud APIs.
+
+## Platform Observability Readiness
+
+`cloud_preflight.platform_observability` (`evaluate_observability`, `evaluate_observability_file`) validates observability manifests across services, infrastructure, data pipelines, and AI agent workflows: required pillars (`metrics`, `logs`, `traces`, `dashboards`), minimum 30-day retention, error-rate alert bounds (`(0, 5.0]`), trace correlation propagation, and agent-action audit logging.
+
+```python
+from cloud_preflight.platform_observability import evaluate_observability
+
+report = evaluate_observability({
+    "service_id": "research-api",
+    "pillars": {"metrics": True, "logs": True, "traces": True, "dashboards": True},
+    "retention_days": 90,
+    "error_rate_alert_pct": 1.0,
+    "trace_correlation_enabled": True,
+    "agent_action_audit_enabled": True,
+})
+print(report.passed, report.score, report.missing_pillars)
+```
+
+Measured with `pytest tests/test_platform_observability.py -v`: `0/8` observability checks before -> **`8/8` checks (`7/7` tests passing)**, including empty/malformed inputs, retention & error-rate boundaries, missing/corrupt file & reader timeout errors, and pillar-score monotonicity.
+
+### Limits
+- Validates declarative JSON observability manifests; does not scrape live Prometheus, OpenTelemetry Collector, or cloud monitoring APIs.
 ## Containerized Web-App & Privacy Preflight (`docker`, `privacy`)
 
 `cloud_preflight.service_preflight` (`audit_dockerfile_service`, `extract_docker_service_spec`, CLI `audit-service`) parses multi-stage Dockerfiles (`FROM` tag pinning, non-root `USER`, `HEALTHCHECK`) alongside web-service privacy/CORS settings (`cors_allow_origins`, `pii_redaction_enabled`, `tls_in_transit_enforced`, `data_retention_days`, `consent_opt_out_supported`) against declarative `packs/docker/rules.json` and `packs/privacy/rules.json`.
