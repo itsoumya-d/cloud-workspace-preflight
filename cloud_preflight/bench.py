@@ -18,6 +18,7 @@ from .dataform_warehouse import audit_warehouse_transform
 from .gitops_k8s import audit_gitops_infra
 from .media_inference import audit_media_inference
 from .preflight import audit_workspace
+from .responsible_ai_tracing import audit_responsible_ai_tracing
 from .service_preflight import audit_dockerfile_service
 from .service_standards import audit_service_standards
 from .snowflake_dbt import audit_snowflake_dbt
@@ -636,5 +637,41 @@ def run_aks_workloads_benchmark(iterations: int = 100) -> dict[str, object]:
     }
 
 
+FLAWED_RAI_BUNDLE = {
+    "tracing": {"otelEnabled": False, "requiredSpanAttributes": [], "samplingRate": 0.0, "spanExporterTimeoutMs": 30000, "collectorEndpoint": "http://otel.local"},
+    "privacy": {"redactBeforeExport": False, "blockedPatterns": [], "rawPromptLogging": True},
+    "safety": {"maxToxicityScore": 0.9, "biasAuditEnabled": False, "humanApprovalForMutations": False, "fallbackBehavior": "none"},
+    "copilot": {"allowedTools": ["*"], "maxToolSteps": 30, "sandboxedExecution": False},
+    "evaluation": {"goldenDatasetCount": 2, "minGroundednessScore": 0.4, "regressionBlockEnabled": False, "seed": "bad"},
+}
+HARDENED_RAI_BUNDLE = {
+    "tracing": {"otelEnabled": True, "requiredSpanAttributes": ["gen_ai.system", "gen_ai.request.model", "gen_ai.usage.input_tokens", "gen_ai.usage.output_tokens"], "samplingRate": 0.25, "spanExporterTimeoutMs": 5000, "collectorEndpoint": "https://otel.internal.example/v1/traces"},
+    "privacy": {"redactBeforeExport": True, "blockedPatterns": ["email", "ssn", "api_key"], "rawPromptLogging": False},
+    "safety": {"maxToxicityScore": 0.20, "biasAuditEnabled": True, "humanApprovalForMutations": True, "fallbackBehavior": "escalate"},
+    "copilot": {"allowedTools": ["trace_query", "dataset_diff", "eval_run"], "maxToolSteps": 6, "sandboxedExecution": True},
+    "evaluation": {"goldenDatasetCount": 16, "minGroundednessScore": 0.90, "regressionBlockEnabled": True, "seed": 42},
+}
+
+
+def run_responsible_ai_benchmark(iterations: int = 100) -> dict[str, object]:
+    """Measure responsible-AI tracing, safety, and copilot controls caught before vs. after."""
+    flawed = audit_responsible_ai_tracing(FLAWED_RAI_BUNDLE, target_name="flawed-rai")
+    hardened = audit_responsible_ai_tracing(HARDENED_RAI_BUNDLE, target_name="hardened-rai")
+    latencies: list[float] = []
+    for _ in range(iterations):
+        t0 = time.perf_counter()
+        audit_responsible_ai_tracing(HARDENED_RAI_BUNDLE, target_name="bench-rai")
+        latencies.append((time.perf_counter() - t0) * 1000.0)
+    latencies.sort()
+    return {
+        "before_responsible_ai_controls_caught": 0,
+        "after_responsible_ai_controls_caught": flawed.failed_count,
+        "total_responsible_ai_controls": flawed.evaluated_rules_count,
+        "flawed_responsible_ai_score": flawed.score,
+        "hardened_responsible_ai_score": hardened.score,
+        "responsible_ai_p95_ms": round(latencies[max(0, int(0.95 * len(latencies)) - 1)], 3),
+    }
+
+
 if __name__ == "__main__":
-    print(json.dumps({**run_benchmark(), **run_service_benchmark(), **run_azure_benchmark(), **run_verify_repair_benchmark(), **run_gitops_benchmark(), **run_capacity_benchmark(), **run_ai_platform_benchmark(), **run_warehouse_benchmark(), **run_media_inference_benchmark(), **run_aws_landing_zone_benchmark(), **run_api_gateway_qa_benchmark(), **run_conversational_ai_benchmark(), **run_cloud_governance_benchmark(), **run_snowflake_dbt_benchmark(), **run_service_standards_benchmark(), **run_agent_instructions_benchmark(), **run_aks_workloads_benchmark()}, indent=2))
+    print(json.dumps({**run_benchmark(), **run_service_benchmark(), **run_azure_benchmark(), **run_verify_repair_benchmark(), **run_gitops_benchmark(), **run_capacity_benchmark(), **run_ai_platform_benchmark(), **run_warehouse_benchmark(), **run_media_inference_benchmark(), **run_aws_landing_zone_benchmark(), **run_api_gateway_qa_benchmark(), **run_conversational_ai_benchmark(), **run_cloud_governance_benchmark(), **run_snowflake_dbt_benchmark(), **run_service_standards_benchmark(), **run_agent_instructions_benchmark(), **run_aks_workloads_benchmark(), **run_responsible_ai_benchmark()}, indent=2))

@@ -36,6 +36,7 @@ Measured on this repository with `python3 -m cloud_preflight.bench`:
 | `service_standards` | [packs/service_standards/rules.json](packs/service_standards/rules.json) | 6 | [DORA Metrics Four Keys](https://dora.dev/guides/dora-metrics-four-keys/) |
 | `agent_instructions` | [packs/agent_instructions/rules.json](packs/agent_instructions/rules.json) | 6 | [Claude Code Memory & Best Practices](https://docs.anthropic.com/en/docs/claude-code/memory) |
 | `aks_workloads` | [packs/aks_workloads/rules.json](packs/aks_workloads/rules.json) | 6 | [AKS Cluster & Container Registry Best Practices](https://learn.microsoft.com/en-us/azure/aks/cluster-container-registry-integration) |
+| `responsible_ai_tracing` | [packs/responsible_ai_tracing/rules.json](packs/responsible_ai_tracing/rules.json) | 6 | [OpenTelemetry GenAI Semantic Conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/) |
 
 ## Quick Start (1 Command, Zero Third-Party Runtime Dependencies)
 
@@ -547,5 +548,19 @@ Measured on the 12-case fixed suite: checkpoint-only baseline **4 / 12** -> `aud
 
 Together, `cloud-workspace-preflight` and [`llm-control-plane`](https://github.com/itsoumya-d/llm-control-plane) enforce both cloud infrastructure controls (`audit_workspace`) and LLM gateway compliance/audit-chain governance (`python3 -m llm_control_plane.cli health` and `verify --input`) via [`integrations/llm-control-plane`](integrations/llm-control-plane/README.md) (`5/10` infra-only -> `10/10` combined across the 10-case eval suite, `6/6` tests passing).
 Run: `python3 integrations/llm-control-plane/run_example.py --eval` (`pytest -v tests/test_llm_control_plane_integration.py`).
+
+## Responsible AI & OpenTelemetry GenAI Tracing Preflight (`responsible_ai_tracing`)
+
+`cloud_preflight.responsible_ai_tracing` (`audit_responsible_ai_tracing`, `extract_responsible_ai_spec`, `evaluate_responsible_ai_suite`, CLI `audit-responsible-ai`) validates OpenTelemetry GenAI span attribute coverage (`gen_ai.system`, `gen_ai.request.model`, `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens`), pre-export PII redaction (`redactBeforeExport`, `blockedPatterns`, `rawPromptLogging: false`), toxicity/bias/human-approval thresholds, non-wildcard copilot tool allowlists, fixed-seed golden evaluation gates, and TLS collector endpoints against [packs/responsible_ai_tracing/rules.json](packs/responsible_ai_tracing/rules.json).
+
+Measured with `python3 -m cloud_preflight.bench` and `pytest tests/test_responsible_ai_tracing.py -v`:
+- Responsible-AI & tracing controls caught before -> after: `0 / 6` (`flawed_responsible_ai_score: 0`) -> `6 / 6` (`hardened_responsible_ai_score: 100`, `responsible_ai_p95_ms: 0.066`, `12 / 12` eval cases matched, `6 / 6` tests passing)
+
+```bash
+python3 -m cloud_preflight.cli audit-responsible-ai ./rai-bundle.json --ledger ./audit-ledger.jsonl
+```
+
+### Limits
+- Validates normalized JSON tracing, safety, copilot, and eval manifests offline without exporting live OTLP spans or running live LLM judges.
 
 

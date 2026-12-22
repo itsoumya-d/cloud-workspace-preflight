@@ -27,6 +27,7 @@ from .platform_pipeline import audit_platform_pipeline
 from .preflight import DEFAULT_PACKS_DIR, PreflightConfigError, audit_workspace, load_rule_pack, load_workspace_spec
 from .production_readiness import audit_production_readiness
 from .rag_llm_ops import audit_rag_llm_ops
+from .responsible_ai_tracing import audit_responsible_ai_tracing
 from .service_preflight import audit_dockerfile_service
 from .service_standards import audit_service_standards
 from .snowflake_dbt import audit_snowflake_dbt
@@ -199,6 +200,12 @@ def main(argv: list[str] | None = None) -> int:
     aks_cmd.add_argument("--min-score", type=int, default=80, help="Minimum passing compliance score (0-100)")
     aks_cmd.add_argument("--ledger", type=Path, default=None, help="Optional JSONL audit ledger path")
 
+    rai_cmd = sub.add_parser("audit-responsible-ai", help="Audit OpenTelemetry GenAI tracing, responsible-AI guardrails, and copilot scope")
+    rai_cmd.add_argument("bundle", type=Path, help="Path to responsible-AI tracing JSON bundle")
+    rai_cmd.add_argument("--pack", action="append", dest="packs", default=None, help="Optional pack list (defaults to responsible_ai_tracing)")
+    rai_cmd.add_argument("--min-score", type=int, default=80, help="Minimum passing compliance score (0-100)")
+    rai_cmd.add_argument("--ledger", type=Path, default=None, help="Optional JSONL audit ledger path")
+
     args = parser.parse_args(argv)
     try:
         if args.command == "list-packs":
@@ -281,6 +288,9 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "audit-aks-workloads":
             bundle = load_workspace_spec(args.bundle)
             report = audit_aks_workloads(bundle, target_name=args.bundle.name, packs=args.packs, min_score=args.min_score)
+        elif args.command == "audit-responsible-ai":
+            bundle = load_workspace_spec(args.bundle)
+            report = audit_responsible_ai_tracing(bundle, target_name=args.bundle.name, packs=args.packs, min_score=args.min_score)
         else:
             spec = load_workspace_spec(args.manifest)
             report = audit_workspace(
