@@ -32,6 +32,7 @@ from .service_preflight import audit_dockerfile_service
 from .service_standards import audit_service_standards
 from .snowflake_dbt import audit_snowflake_dbt
 from .verify_repair import repair_and_verify
+from .watch_freshness import check_watch_freshness
 
 
 def _list_rule_packs(packs_dir: Path) -> dict[str, object]:
@@ -304,6 +305,9 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     payload = report.to_dict()
+    freshness_warnings = check_watch_freshness()
+    if freshness_warnings:
+        payload["freshness_warnings"] = freshness_warnings
     print(json.dumps(payload, indent=2))
     if args.ledger is not None:
         args.ledger.parent.mkdir(parents=True, exist_ok=True)
