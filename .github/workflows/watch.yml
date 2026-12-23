@@ -1,0 +1,44 @@
+name: Daily Source Watch
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run daily source watch
+        id: watch
+        run: |
+          python3 scripts/watch.py > /tmp/watch_summary.json
+          cat /tmp/watch_summary.json
+          CHANGED=$(python3 -c 'import json; d=json.load(open("/tmp/watch_summary.json")); print(",".join(d.get("changed", [])))')
+          echo "changed=$CHANGED" >> "$GITHUB_OUTPUT"
+          echo "### Daily Source Watch Summary" >> "$GITHUB_STEP_SUMMARY"
+          cat /tmp/watch_summary.json >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit watch updates and open review issue
+        if: steps.watch.outputs.changed != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHANGED: ${{ steps.watch.outputs.changed }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add watch/
+          git diff --cached --quiet || (git commit -m "chore(watch): record upstream source drift ($CHANGED)" && git push)
+          gh issue create \
+            --title "Source changed: $CHANGED" \
+            --body "Automated daily source watch detected upstream changes in: \`$CHANGED\`. Rule packs were NOT modified automatically; please inspect the dated diff files under \`watch/\` and approve any updates."

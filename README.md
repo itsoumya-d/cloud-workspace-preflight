@@ -592,4 +592,19 @@ Together, `cloud-workspace-preflight` and `factory-monitor` gate Azure deploymen
 Run: `python3 integrations/factory-monitor/run_example.py --measure-p95 20`
 Measured on `integrations/factory-monitor/fixtures/deployment_cases.json`: `0 / 3 -> 3 / 3` combined deployment gates matched (`p95_ms: 1.07 ms`, `7 / 7` pytest integration tests passing).
 
+## How it stays current
+
+After this, platform engineers can detect upstream documentation drift across all 21 official URLs in `sources.lock.json` without editing rule packs automatically using `python3 scripts/watch.py`.
+
+- **What is watched:** Every `source_url` listed in `sources.lock.json` (AWS, GCP, Azure, Kubernetes, Docker, OWASP, dbt, PyTorch, OpenTelemetry, DORA, and privacy sources).
+- **When it runs:** Daily at `06:00 UTC` via `.github/workflows/watch.yml` (`on: schedule` + `workflow_dispatch`).
+- **Human-in-the-loop:** When normalized text hashes change, `scripts/watch.py` writes `watch/<topic>/<YYYY-MM-DD>.json` and updates `watch/latest.json`; the workflow commits only `watch/` and opens a `Source changed: <topic>` issue. A human approves every rule-pack edit.
+- **Fail-safe exits:** Transient timeouts or blocked pages are captured in `watch/latest.json` (`errors`) and summarized, while the script always exits `0` so scheduled CI never turns red.
+- **Runtime freshness check:** `cloud_preflight/watch_freshness.py` reads `CLOUD_PREFLIGHT_COUNTRY` and `CLOUD_PREFLIGHT_TZ` (defaulting to the local system timezone) and attaches `freshness_warnings` in CLI output when `sources.lock.json` `verified_at` is older than a recorded upstream change.
+
+Measured offline with `pytest tests/test_watch.py -v`: `0` automated drift checks before -> `1` command (`python3 scripts/watch.py`, `4 / 4` offline tests passing: unchanged fixture writes nothing, 1-line edit writes exactly 1 dated file, fetch failure exits `0`, runtime warning respects timezone).
+
+### Limits
+- Diffs normalized HTML text snapshots (capped at 4,000 chars per snapshot); does not render client-side JavaScript documentation portals or automatically update `packs/*/rules.json`.
+
 
