@@ -607,4 +607,12 @@ Measured offline with `pytest tests/test_watch.py -v`: `0` automated drift check
 ### Limits
 - Diffs normalized HTML text snapshots (capped at 4,000 chars per snapshot); does not render client-side JavaScript documentation portals or automatically update `packs/*/rules.json`.
 
+## Native core (Go)
 
+`go/evaluateobservability` is the Go version of `evaluate_observability` in `cloud_preflight/platform_observability.py`. It validates service observability manifests across required pillars, retention, alert thresholds, trace correlation, and AI agent auditing with sentinel errors and round-half-to-even scoring.
+
+Why native: It runs with only the Go standard library without a Python runtime, rejects missing required fields and non-finite numbers explicitly, and shares parity fixtures with the Python validator.
+
+Run its tests: `cd go && go test -race ./...`
+
+Parity: the Go code and the original give the same answer on all 12 cases of `fixtures/evaluateobservability.json`, which `scripts/native_fixtures.py` writes by running the original.
