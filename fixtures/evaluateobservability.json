@@ -1,0 +1,328 @@
+{
+  "unit": "evaluateobservability",
+  "source": "cloud_preflight/platform_observability.py:evaluate_observability",
+  "cases": [
+    {
+      "name": "all_controls_pass",
+      "args": [
+        {
+          "service_id": "payments-api",
+          "pillars": {
+            "metrics": true,
+            "logs": true,
+            "traces": true,
+            "dashboards": true
+          },
+          "retention_days": 90,
+          "error_rate_alert_pct": 1.5,
+          "trace_correlation_enabled": true,
+          "agent_action_audit_enabled": true
+        }
+      ],
+      "expected": {
+        "service_id": "payments-api",
+        "passed": true,
+        "score": 100,
+        "checked_controls": 8,
+        "passed_controls": 8,
+        "missing_pillars": [],
+        "findings": []
+      }
+    },
+    {
+      "name": "missing_dashboards_only",
+      "args": [
+        {
+          "service_id": "billing-worker",
+          "pillars": {
+            "metrics": true,
+            "logs": true,
+            "traces": true,
+            "dashboards": false
+          },
+          "retention_days": 60,
+          "error_rate_alert_pct": 2.0,
+          "trace_correlation_enabled": true,
+          "agent_action_audit_enabled": true
+        }
+      ],
+      "expected": {
+        "service_id": "billing-worker",
+        "passed": false,
+        "score": 88,
+        "checked_controls": 8,
+        "passed_controls": 7,
+        "missing_pillars": [
+          "dashboards"
+        ],
+        "findings": [
+          "Missing observability pillar: dashboards."
+        ]
+      }
+    },
+    {
+      "name": "missing_traces_and_low_retention",
+      "args": [
+        {
+          "service_id": "ingest-pipeline",
+          "pillars": {
+            "metrics": true,
+            "logs": true,
+            "traces": false,
+            "dashboards": true
+          },
+          "retention_days": 14,
+          "error_rate_alert_pct": 3.25,
+          "trace_correlation_enabled": true,
+          "agent_action_audit_enabled": true
+        }
+      ],
+      "expected": {
+        "service_id": "ingest-pipeline",
+        "passed": false,
+        "score": 75,
+        "checked_controls": 8,
+        "passed_controls": 6,
+        "missing_pillars": [
+          "traces"
+        ],
+        "findings": [
+          "Missing observability pillar: traces.",
+          "retention_days=14 is below minimum 30 days."
+        ]
+      }
+    },
+    {
+      "name": "five_controls_bankers_round_down",
+      "args": [
+        {
+          "service_id": "agent-router",
+          "pillars": {
+            "metrics": true,
+            "logs": true,
+            "traces": false,
+            "dashboards": true
+          },
+          "retention_days": 30,
+          "error_rate_alert_pct": 6.5,
+          "trace_correlation_enabled": true,
+          "agent_action_audit_enabled": false
+        }
+      ],
+      "expected": {
+        "service_id": "agent-router",
+        "passed": false,
+        "score": 62,
+        "checked_controls": 8,
+        "passed_controls": 5,
+        "missing_pillars": [
+          "traces"
+        ],
+        "findings": [
+          "Missing observability pillar: traces.",
+          "error_rate_alert_pct=6.5 must be within (0, 5.0].",
+          "agent_action_audit_enabled must be true to observe AI agent actions."
+        ]
+      }
+    },
+    {
+      "name": "half_controls_pass",
+      "args": [
+        {
+          "service_id": "search-indexer",
+          "pillars": {
+            "metrics": true,
+            "logs": false,
+            "traces": false,
+            "dashboards": true
+          },
+          "retention_days": 45,
+          "error_rate_alert_pct": 4.0,
+          "trace_correlation_enabled": false,
+          "agent_action_audit_enabled": false
+        }
+      ],
+      "expected": {
+        "service_id": "search-indexer",
+        "passed": false,
+        "score": 50,
+        "checked_controls": 8,
+        "passed_controls": 4,
+        "missing_pillars": [
+          "logs",
+          "traces"
+        ],
+        "findings": [
+          "Missing observability pillar: logs.",
+          "Missing observability pillar: traces.",
+          "trace_correlation_enabled must be true for end-to-end debugging.",
+          "agent_action_audit_enabled must be true to observe AI agent actions."
+        ]
+      }
+    },
+    {
+      "name": "three_controls_pass",
+      "args": [
+        {
+          "service_id": "legacy-adapter",
+          "pillars": {
+            "metrics": false,
+            "logs": true,
+            "traces": false,
+            "dashboards": false
+          },
+          "retention_days": 7,
+          "error_rate_alert_pct": 1.0,
+          "trace_correlation_enabled": false,
+          "agent_action_audit_enabled": true
+        }
+      ],
+      "expected": {
+        "service_id": "legacy-adapter",
+        "passed": false,
+        "score": 38,
+        "checked_controls": 8,
+        "passed_controls": 3,
+        "missing_pillars": [
+          "metrics",
+          "traces",
+          "dashboards"
+        ],
+        "findings": [
+          "Missing observability pillar: metrics.",
+          "Missing observability pillar: traces.",
+          "Missing observability pillar: dashboards.",
+          "retention_days=7 is below minimum 30 days.",
+          "trace_correlation_enabled must be true for end-to-end debugging."
+        ]
+      }
+    },
+    {
+      "name": "empty_manifest",
+      "args": [
+        {}
+      ],
+      "error": "ObservabilityValidationError"
+    },
+    {
+      "name": "zero_error_rate_alert",
+      "args": [
+        {
+          "service_id": "strict-alerts",
+          "pillars": {
+            "metrics": true,
+            "logs": true,
+            "traces": true,
+            "dashboards": true
+          },
+          "retention_days": 30,
+          "error_rate_alert_pct": 0.0,
+          "trace_correlation_enabled": true,
+          "agent_action_audit_enabled": true
+        }
+      ],
+      "expected": {
+        "service_id": "strict-alerts",
+        "passed": false,
+        "score": 88,
+        "checked_controls": 8,
+        "passed_controls": 7,
+        "missing_pillars": [],
+        "findings": [
+          "error_rate_alert_pct=0.0 must be within (0, 5.0]."
+        ]
+      }
+    },
+    {
+      "name": "limit_exact_boundary_values",
+      "args": [
+        {
+          "service_id": "boundary-svc",
+          "pillars": {
+            "metrics": true,
+            "logs": true,
+            "traces": true,
+            "dashboards": true
+          },
+          "retention_days": 30,
+          "error_rate_alert_pct": 5.0,
+          "trace_correlation_enabled": true,
+          "agent_action_audit_enabled": true
+        }
+      ],
+      "expected": {
+        "service_id": "boundary-svc",
+        "passed": true,
+        "score": 100,
+        "checked_controls": 8,
+        "passed_controls": 8,
+        "missing_pillars": [],
+        "findings": []
+      }
+    },
+    {
+      "name": "negative_retention_days",
+      "args": [
+        {
+          "service_id": "bad-retention",
+          "pillars": {
+            "metrics": true,
+            "logs": true,
+            "traces": true,
+            "dashboards": true
+          },
+          "retention_days": -7,
+          "error_rate_alert_pct": 1.0,
+          "trace_correlation_enabled": true,
+          "agent_action_audit_enabled": true
+        }
+      ],
+      "error": "ObservabilityValidationError"
+    },
+    {
+      "name": "unicode_service_id_trimmed",
+      "args": [
+        {
+          "service_id": "  tāmaki-ōpōtiki-λ  ",
+          "pillars": {
+            "metrics": true,
+            "logs": true,
+            "traces": true,
+            "dashboards": true
+          },
+          "retention_days": 31,
+          "error_rate_alert_pct": 2.5,
+          "trace_correlation_enabled": true,
+          "agent_action_audit_enabled": true
+        }
+      ],
+      "expected": {
+        "service_id": "tāmaki-ōpōtiki-λ",
+        "passed": true,
+        "score": 100,
+        "checked_controls": 8,
+        "passed_controls": 8,
+        "missing_pillars": [],
+        "findings": []
+      }
+    },
+    {
+      "name": "invalid_missing_pillars_key",
+      "args": [
+        {
+          "service_id": "incomplete-pillars",
+          "pillars": {
+            "metrics": true,
+            "logs": true,
+            "traces": true
+          },
+          "retention_days": 30,
+          "error_rate_alert_pct": 1.0,
+          "trace_correlation_enabled": true,
+          "agent_action_audit_enabled": true
+        }
+      ],
+      "error": "ObservabilityValidationError"
+    }
+  ]
+}
