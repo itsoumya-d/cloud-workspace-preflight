@@ -616,3 +616,13 @@ Why native: It runs with only the Go standard library without a Python runtime, 
 Run its tests: `cd go && go test -race ./...`
 
 Parity: the Go code and the original give the same answer on all 12 cases of `fixtures/evaluateobservability.json`, which `scripts/native_fixtures.py` writes by running the original.
+
+## Risk-Based Test Planner & Coverage-Gap Detector
+
+`cloud_preflight.risk_test_planner` (`plan_risk_tests`, `plan_risk_tests_file`, `run_risk_plan_eval_suite`) computes integer risk scores (`impact * likelihood`, `1..25`), assigns tiers (`low`/`medium`/`high`/`critical`), selects required testing methods per tier and phase (`unit`, `integration`, `scenario`, `exploratory`, `automated`, `regression`), lists coverage gaps, and flags repeated manual checks (`manual_repeats >= 3`) as automation candidates with typed `RiskTestPlanError` handling.
+
+```bash
+python3 -m cloud_preflight.risk_test_planner && python3 -m pytest tests/test_risk_test_planner.py -v
+```
+
+Measured on the fixed 12-case eval suite: unit-only baseline **`3 / 12`** -> `plan_risk_tests` **`12 / 12`** (`8 / 8` pytest tests passing). Limits: analyzes declarative feature JSON manifests offline without parsing AST coverage XML or invoking external test runners.
