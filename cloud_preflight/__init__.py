@@ -21,6 +21,13 @@ from .agentic_iac_remediation import (
     plan_agentic_iac_remediation,
 )
 from .aks_workloads import audit_aks_workloads, extract_aks_workloads_spec
+from .analytics_model_lineage import (
+    AnalyticsLineageError,
+    LineageReport,
+    run_lineage_benchmark,
+    validate_model_dag,
+    validate_model_dag_file,
+)
 from .ai_platform import audit_ai_platform, extract_ai_platform_spec
 from .application_framework import (
     audit_application_framework,
@@ -172,4 +179,9 @@ __all__ = [
     "SloTarget",
     "audit_azure_sre_suite",
     "evaluate_service_slo",
+    "AnalyticsLineageError",
+    "LineageReport",
+    "run_lineage_benchmark",
+    "validate_model_dag",
+    "validate_model_dag_file",
 ]

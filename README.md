@@ -626,3 +626,13 @@ python3 -m cloud_preflight.risk_test_planner && python3 -m pytest tests/test_ris
 ```
 
 Measured on the fixed 12-case eval suite: unit-only baseline **`3 / 12`** -> `plan_risk_tests` **`12 / 12`** (`8 / 8` pytest tests passing). Limits: analyzes declarative feature JSON manifests offline without parsing AST coverage XML or invoking external test runners.
+
+## Analytics Model Lineage & Row-Conservation Gate (`analytics_model_lineage`)
+
+`cloud_preflight.analytics_model_lineage` (`validate_model_dag`, `validate_model_dag_file`, `run_lineage_benchmark`) topologically validates analytics model DAGs for duplicate names, missing upstream dependencies, and cycles; enforces downstream `required_columns` against upstream `output_columns`; checks hop-by-hop row conservation (`rows_in == rows_out + rows_rejected`); and emits a deterministic SHA-256 manifest digest.
+
+```bash
+python3 -m cloud_preflight.analytics_model_lineage && pytest -v tests/test_analytics_model_lineage.py
+```
+
+Measured on the built-in 3-hop 10,000-row DAG: `rows_in = 29,820` (`rows_out = 29,720`, `rows_rejected = 100`) in `0.129 ms`, `7 / 7` tests passing (`0.06 s`), deterministic SHA-256 across repeated runs. Limits: validates declarative JSON DAG manifests offline without connecting to Snowflake, dbt Cloud, or live warehouses.
