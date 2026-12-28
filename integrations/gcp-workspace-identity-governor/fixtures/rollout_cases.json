@@ -1,0 +1,44 @@
+[
+  {
+    "case_id": "compliant_rag_rollout",
+    "packs": ["aws", "k8s"],
+    "manifest": {"iam_actions": ["s3:GetObject"], "ebs_encrypted": true, "imdsv2_required": true, "cpu_limit_millicores": 1000, "run_as_non_root": true, "model_proxy_auth_required": true},
+    "ml_pipeline": {"pipeline_id": "rag-ranker-v3", "cloud": "gcp", "image_ref": "gcr.io/org/rag-ranker@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "dataset_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "iac_managed": true, "iam_roles": ["roles/viewer"], "tests_passed": true, "eval_score": 0.92, "max_gpu_hours": 4.0, "estimated_gpu_hours": 2.0, "canary_percent": 10, "has_rollback_target": true, "secret_refs": []},
+    "expected_decision": "approved"
+  },
+  {
+    "case_id": "insecure_workspace_wildcard_iam",
+    "packs": ["aws", "k8s"],
+    "manifest": {"iam_actions": ["*"], "ebs_encrypted": false, "imdsv2_required": false, "cpu_limit_millicores": 0, "run_as_non_root": false, "model_proxy_auth_required": false},
+    "ml_pipeline": {"pipeline_id": "rag-ranker-v4", "cloud": "gcp", "image_ref": "gcr.io/org/rag-ranker@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "dataset_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "iac_managed": true, "iam_roles": ["roles/viewer"], "tests_passed": true, "eval_score": 0.91, "max_gpu_hours": 4.0, "estimated_gpu_hours": 2.0, "canary_percent": 10, "has_rollback_target": true, "secret_refs": []},
+    "expected_decision": "rejected"
+  },
+  {
+    "case_id": "mutable_latest_image_blocked",
+    "packs": ["aws", "k8s"],
+    "manifest": {"iam_actions": ["s3:GetObject"], "ebs_encrypted": true, "imdsv2_required": true, "cpu_limit_millicores": 1000, "run_as_non_root": true, "model_proxy_auth_required": true},
+    "ml_pipeline": {"pipeline_id": "rag-embed-latest", "cloud": "gcp", "image_ref": "gcr.io/org/rag-embed:latest", "dataset_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "iac_managed": true, "iam_roles": ["roles/viewer"], "tests_passed": true, "eval_score": 0.9, "max_gpu_hours": 4.0, "estimated_gpu_hours": 1.5, "canary_percent": 10, "has_rollback_target": true, "secret_refs": []},
+    "expected_decision": "rejected"
+  },
+  {
+    "case_id": "overprivileged_roles_owner_blocked",
+    "packs": ["aws", "k8s"],
+    "manifest": {"iam_actions": ["s3:GetObject"], "ebs_encrypted": true, "imdsv2_required": true, "cpu_limit_millicores": 1000, "run_as_non_root": true, "model_proxy_auth_required": true},
+    "ml_pipeline": {"pipeline_id": "graph-rag-owner", "cloud": "gcp", "image_ref": "gcr.io/org/graph-rag@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "dataset_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "iac_managed": true, "iam_roles": ["roles/owner"], "tests_passed": true, "eval_score": 0.94, "max_gpu_hours": 4.0, "estimated_gpu_hours": 2.0, "canary_percent": 10, "has_rollback_target": true, "secret_refs": []},
+    "expected_decision": "rejected"
+  },
+  {
+    "case_id": "low_eval_score_blocked",
+    "packs": ["aws", "k8s"],
+    "manifest": {"iam_actions": ["s3:GetObject"], "ebs_encrypted": true, "imdsv2_required": true, "cpu_limit_millicores": 1000, "run_as_non_root": true, "model_proxy_auth_required": true},
+    "ml_pipeline": {"pipeline_id": "rag-eval-drop", "cloud": "gcp", "image_ref": "gcr.io/org/rag-eval@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "dataset_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "iac_managed": true, "iam_roles": ["roles/viewer"], "tests_passed": true, "eval_score": 0.62, "max_gpu_hours": 4.0, "estimated_gpu_hours": 2.0, "canary_percent": 10, "has_rollback_target": true, "secret_refs": []},
+    "expected_decision": "rejected"
+  },
+  {
+    "case_id": "raw_cloud_key_and_infra_gap",
+    "packs": ["aws", "k8s"],
+    "manifest": {"iam_actions": ["s3:*"], "ebs_encrypted": false, "imdsv2_required": false, "cpu_limit_millicores": 0, "run_as_non_root": false, "model_proxy_auth_required": false},
+    "ml_pipeline": {"pipeline_id": "rag-leaked-key", "cloud": "aws", "image_ref": "gcr.io/org/rag@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "dataset_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "iac_managed": true, "iam_roles": ["roles/viewer"], "tests_passed": true, "eval_score": 0.9, "max_gpu_hours": 4.0, "estimated_gpu_hours": 2.0, "canary_percent": 10, "has_rollback_target": true, "secret_refs": ["AKIAIOSFODNN7EXAMPLE"]},
+    "expected_decision": "rejected"
+  }
+]

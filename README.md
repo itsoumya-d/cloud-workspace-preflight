@@ -646,3 +646,8 @@ python3 -m cloud_preflight.agentic_pod_gate && pytest -v tests/test_agentic_pod_
 ```
 
 Measured on the fixed 12-case eval suite: allow-all baseline **`5 / 12`** (`0.4167`) -> `validate_pod_workflow` **`12 / 12`** (`1.0000`, `7 / 7` pytest tests passing, zero external dependencies). Limits: validates declarative JSON manifests offline without spawning live coding agents or parsing git diff globs.
+
+## ML Pipeline Identity & Workspace Preflight Bridge (`gcp-workspace-identity-governor`)
+Together, `cloud-workspace-preflight` and `gcp-workspace-identity-governor` gate ML rollouts on both workspace security (`audit_workspace`) and `governor.ml_cicd_gate` (IAM, `@sha256` digests, secret refs, eval score, GPU budget, rollback) via [`integrations/gcp-workspace-identity-governor/`](integrations/gcp-workspace-identity-governor/README.md).
+Run: `python3 integrations/gcp-workspace-identity-governor/run_example.py --governor-dir ../gcp-workspace-identity-governor` (or `--use-fixture-runner` offline).
+Measured before -> after on `rollout_cases.json`: workspace-only **`3 / 6`** -> combined **`6 / 6` matched** (`6 / 6` integration tests passing).
