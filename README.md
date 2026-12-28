@@ -636,3 +636,13 @@ python3 -m cloud_preflight.analytics_model_lineage && pytest -v tests/test_analy
 ```
 
 Measured on the built-in 3-hop 10,000-row DAG: `rows_in = 29,820` (`rows_out = 29,720`, `rows_rejected = 100`) in `0.129 ms`, `7 / 7` tests passing (`0.06 s`), deterministic SHA-256 across repeated runs. Limits: validates declarative JSON DAG manifests offline without connecting to Snowflake, dbt Cloud, or live warehouses.
+
+## Agentic Pod Workflow & Parallel Verification Gate (`agentic_pod_gate`)
+
+`cloud_preflight.agentic_pod_gate` (`validate_pod_workflow`, `validate_pod_workflow_file`, `run_pod_eval_suite`) gates parallel coding-agent runs across pods of `3–5` engineers by enforcing spec contracts (`spec_id` + `acceptance_criteria`), disjoint `write_paths` within each `parallel_group`, per-task `max_context_tokens`, non-empty `verification_checks` with `exit_code == 0`, exact batch conservation (`total == approved + blocked`), and a deterministic SHA-256 manifest digest.
+
+```bash
+python3 -m cloud_preflight.agentic_pod_gate && pytest -v tests/test_agentic_pod_gate.py
+```
+
+Measured on the fixed 12-case eval suite: allow-all baseline **`5 / 12`** (`0.4167`) -> `validate_pod_workflow` **`12 / 12`** (`1.0000`, `7 / 7` pytest tests passing, zero external dependencies). Limits: validates declarative JSON manifests offline without spawning live coding agents or parsing git diff globs.
