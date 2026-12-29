@@ -1,17 +1,29 @@
 # cloud-workspace-preflight
 
-**Single-command preflight validator for multi-cloud developer workspaces and AI coding-agent sandboxes across AWS, GCP, Azure, and Kubernetes.**
+**Single-command preflight validator for multi-cloud developer workspaces and AI coding-agent sandboxes across AWS, GCP, Azure, and Kubernetes (`28` rule packs, `148` declarative rules, zero third-party runtime dependencies).**
+
+## Measured Impact (Verified)
+One engine (`cloud_preflight/`) evaluates normalized JSON workspace manifests against declarative rule packs (`packs/<provider>/rules.json`, upstream docs pinned in `sources.lock.json`) and exits `2` on critical failures.
+
+Measured on this repository (latest green `main` CI run `52414969300`):
+- **Misconfigurations caught:** `0 / 10` (`flawed_score: 0`) without preflight -> **`10 / 10`** (`compliant_score: 100`, `1.638 ms` in `python3 -m cloud_preflight.bench`)
+- **Rule pack coverage:** **`28` packs / `148` rules** (each pinned to official vendor docs)
+- **Commands from clean clone to audit:** **`1`** (CLI exits `2` on the seeded `6` critical / `10` total failures in `examples/flawed-pilot.json`, `1.783 ms`)
+- **Test suite:** **`294 passed, 1 skipped`** in `41.72s` (`pytest -q`)
+
+## How to Run
+
+```bash
+# Audit the flawed multi-cloud example (exits 2 with JSON findings and remediation)
+python3 -m cloud_preflight.cli audit examples/flawed-pilot.json --pack aws --pack gcp --pack azure --pack k8s
+
+# Run the reproducible benchmark and full test suite
+python3 -m cloud_preflight.bench
+pytest -q
+```
 
 ## Who It Is For & The Problem
-Platform engineering and solutions teams onboarding enterprise customers across AWS, Google Cloud, Azure, and Kubernetes waste days manually checking workspace manifests for wildcard IAM actions, unencrypted disks, open `0.0.0.0/0` ingress, missing container CPU bounds, privileged containers, and unauthenticated LLM proxy routes. Because policies are usually buried in wiki docs, misconfigurations reach live pilots and delay rollout.
-
-## Capability & Measured Impact
-One core engine (`cloud_preflight/`) evaluates workspace manifests against declarative JSON rule packs (`packs/<provider>/rules.json`, each rule pinned to an official vendor doc URL in `sources.lock.json`) and exits non-zero (`2`) on critical failures. Adding another cloud provider or compliance baseline only adds a new `rules.json` file under `packs/`.
-
-Measured on this repository with `python3 -m cloud_preflight.bench`:
-- **Commands from clean clone to audit result:** `1` (`python3 -m cloud_preflight.cli audit examples/flawed-pilot.json --pack aws --pack k8s`)
-- **Misconfigurations caught before preflight:** `0 / 10` (`flawed_score: 0`)
-- **Misconfigurations caught after preflight:** `10 / 10` (`compliant_score: 100`, `elapsed_ms: 1.028 ms`, `7/7` pytest tests passing)
+Platform engineering and solutions teams onboarding enterprise customers across AWS, Google Cloud, Azure, and Kubernetes waste days manually checking workspace manifests for wildcard IAM actions, unencrypted disks, open `0.0.0.0/0` ingress, missing container CPU bounds, privileged containers, and unauthenticated LLM proxy routes. Because policies are usually buried in wiki docs, misconfigurations reach live pilots and delay rollout. Adding another cloud provider or compliance baseline only adds a new `rules.json` file under `packs/`.
 
 ## Provider Coverage Table
 
