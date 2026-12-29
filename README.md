@@ -81,6 +81,19 @@ Measured with `pytest tests/test_platform_observability.py -v`: `0/8` observabil
 
 ### Limits
 - Validates declarative JSON observability manifests; does not scrape live Prometheus, OpenTelemetry Collector, or cloud monitoring APIs.
+
+## GPU Cluster Governance & Scheduling Preflight (`cloud_preflight.gpu_cluster_governance`)
+
+`evaluate_gpu_cluster_governance`, `evaluate_gpu_cluster_file`, and `run_gpu_governance_eval` check Kubernetes/GPU AI cluster manifests across eight deterministic controls: supported batch/gang scheduler (`kueue`, `volcano`, `slurm`, `ray`, `default-scheduler-with-quota`), multi-tenant isolation, zero GPU overcommit (`sum(tenant_gpu_quotas) <= cluster_gpu_capacity`), per-tenant GPU caps, GPU Operator, RDMA + Network Operator pairing, explicit preemption policy, and DCGM observability metrics.
+
+```bash
+python3 -m cloud_preflight.gpu_cluster_governance && python3 -m unittest tests/test_gpu_cluster_governance.py -v
+```
+
+Measured across the 12-case fixed suite (`run_gpu_governance_eval`): capacity-only check **`4 / 12`** -> `evaluate_gpu_cluster_governance` **`12 / 12`** (`6 / 6` tests passing, zero new dependencies).
+
+### Limits
+- Validates declarative JSON cluster governance manifests; does not query live Kubernetes API servers, Slurm controllers, or NVIDIA DCGM exporters directly.
 ## Containerized Web-App & Privacy Preflight (`docker`, `privacy`)
 
 `cloud_preflight.service_preflight` (`audit_dockerfile_service`, `extract_docker_service_spec`, CLI `audit-service`) parses multi-stage Dockerfiles (`FROM` tag pinning, non-root `USER`, `HEALTHCHECK`) alongside web-service privacy/CORS settings (`cors_allow_origins`, `pii_redaction_enabled`, `tls_in_transit_enforced`, `data_retention_days`, `consent_opt_out_supported`) against declarative `packs/docker/rules.json` and `packs/privacy/rules.json`.
