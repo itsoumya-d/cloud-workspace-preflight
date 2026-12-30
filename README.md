@@ -676,3 +676,8 @@ Measured on the fixed 12-case eval suite: allow-all baseline **`5 / 12`** (`0.41
 Together, `cloud-workspace-preflight` and `gcp-workspace-identity-governor` gate ML rollouts on both workspace security (`audit_workspace`) and `governor.ml_cicd_gate` (IAM, `@sha256` digests, secret refs, eval score, GPU budget, rollback) via [`integrations/gcp-workspace-identity-governor/`](integrations/gcp-workspace-identity-governor/README.md).
 Run: `python3 integrations/gcp-workspace-identity-governor/run_example.py --governor-dir ../gcp-workspace-identity-governor` (or `--use-fixture-runner` offline).
 Measured before -> after on `rollout_cases.json`: workspace-only **`3 / 6`** -> combined **`6 / 6` matched** (`6 / 6` integration tests passing).
+
+## Document Approval & Conversational-AI Release Gate (`document-control-api`)
+Together, `cloud-workspace-preflight` and `document-control-api` gate conversational-AI releases on both workspace security (`audit_workspace`, `conversational_ai` pack) and approved grounding document versions (`GET /documents/:id/approval`) via [`integrations/document-control-api/`](integrations/document-control-api/README.md).
+Run: `python3 integrations/document-control-api/run_example.py --use-fixture-runner && pytest -v tests/test_document_control_api_integration.py`
+Measured before -> after on `approval_cases.json`: workspace-only **`3 / 6`** -> combined **`6 / 6` matched** (`7 / 7` integration tests passing).

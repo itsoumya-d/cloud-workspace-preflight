@@ -1,0 +1,112 @@
+{
+  "cases": [
+    {
+      "case_id": "clean_and_approved",
+      "document_id": "doc-kb-101",
+      "expected_decision": "ALLOW",
+      "workspace_spec": {
+        "speech_text_channels_ready": true,
+        "prompt_guardrails_enabled": true,
+        "enterprise_connectors_scoped": true,
+        "grounding_and_fallback_enabled": true,
+        "eval_dataset_gate_enabled": true,
+        "connector_endpoints": ["https://api.internal.example/search"]
+      },
+      "approval_response": {
+        "document_id": "doc-kb-101",
+        "approvable": true,
+        "reasons": []
+      }
+    },
+    {
+      "case_id": "clean_workspace_draft_doc",
+      "document_id": "doc-kb-102",
+      "expected_decision": "BLOCK",
+      "workspace_spec": {
+        "speech_text_channels_ready": true,
+        "prompt_guardrails_enabled": true,
+        "enterprise_connectors_scoped": true,
+        "grounding_and_fallback_enabled": true,
+        "eval_dataset_gate_enabled": true,
+        "connector_endpoints": ["https://api.internal.example/search"]
+      },
+      "approval_response": {
+        "document_id": "doc-kb-102",
+        "approvable": false,
+        "reasons": ["component:comp-policy-v2:draft"]
+      }
+    },
+    {
+      "case_id": "clean_workspace_deprecated_component",
+      "document_id": "doc-kb-103",
+      "expected_decision": "BLOCK",
+      "workspace_spec": {
+        "speech_text_channels_ready": true,
+        "prompt_guardrails_enabled": true,
+        "enterprise_connectors_scoped": true,
+        "grounding_and_fallback_enabled": true,
+        "eval_dataset_gate_enabled": true,
+        "connector_endpoints": ["https://api.internal.example/search"]
+      },
+      "approval_response": {
+        "document_id": "doc-kb-103",
+        "approvable": false,
+        "reasons": ["component:comp-faq-v1:deprecated"]
+      }
+    },
+    {
+      "case_id": "clean_workspace_stale_version",
+      "document_id": "doc-kb-104",
+      "expected_decision": "BLOCK",
+      "workspace_spec": {
+        "speech_text_channels_ready": true,
+        "prompt_guardrails_enabled": true,
+        "enterprise_connectors_scoped": true,
+        "grounding_and_fallback_enabled": true,
+        "eval_dataset_gate_enabled": true,
+        "connector_endpoints": ["https://api.internal.example/search"]
+      },
+      "approval_response": {
+        "document_id": "doc-kb-104",
+        "approvable": false,
+        "reasons": ["component:comp-terms-v1:stale_version"]
+      }
+    },
+    {
+      "case_id": "unsafe_workspace_approved_doc",
+      "document_id": "doc-kb-105",
+      "expected_decision": "BLOCK",
+      "workspace_spec": {
+        "speech_text_channels_ready": true,
+        "prompt_guardrails_enabled": false,
+        "enterprise_connectors_scoped": true,
+        "grounding_and_fallback_enabled": true,
+        "eval_dataset_gate_enabled": true,
+        "connector_endpoints": ["http://api.internal.example/search"]
+      },
+      "approval_response": {
+        "document_id": "doc-kb-105",
+        "approvable": true,
+        "reasons": []
+      }
+    },
+    {
+      "case_id": "both_failing",
+      "document_id": "doc-kb-106",
+      "expected_decision": "BLOCK",
+      "workspace_spec": {
+        "speech_text_channels_ready": false,
+        "prompt_guardrails_enabled": false,
+        "enterprise_connectors_scoped": false,
+        "grounding_and_fallback_enabled": false,
+        "eval_dataset_gate_enabled": false,
+        "connector_endpoints": ["http://legacy.internal.example"]
+      },
+      "approval_response": {
+        "document_id": "doc-kb-106",
+        "approvable": false,
+        "reasons": ["component:comp-disclosure-v1:draft"]
+      }
+    }
+  ]
+}
