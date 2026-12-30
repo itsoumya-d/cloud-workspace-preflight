@@ -5,11 +5,11 @@
 ## Measured Impact (Verified)
 One engine (`cloud_preflight/`) evaluates normalized JSON workspace manifests against declarative rule packs (`packs/<provider>/rules.json`, upstream docs pinned in `sources.lock.json`) and exits `2` on critical failures.
 
-Measured on this repository (latest green `main` CI run `52414969300`):
+Measured on this repository (latest green `main` CI run `52705492322`):
 - **Misconfigurations caught:** `0 / 10` (`flawed_score: 0`) without preflight -> **`10 / 10`** (`compliant_score: 100`, `1.638 ms` in `python3 -m cloud_preflight.bench`)
 - **Rule pack coverage:** **`28` packs / `148` rules** (each pinned to official vendor docs)
 - **Commands from clean clone to audit:** **`1`** (CLI exits `2` on the seeded `6` critical / `10` total failures in `examples/flawed-pilot.json`, `1.783 ms`)
-- **Test suite:** **`294 passed, 1 skipped`** in `41.72s` (`pytest -q`)
+- **Test suite:** **`301 passed, 1 skipped`** in `14.48s` (`pytest -q`)
 
 ## How to Run
 
