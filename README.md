@@ -681,3 +681,13 @@ Measured before -> after on `rollout_cases.json`: workspace-only **`3 / 6`** -> 
 Together, `cloud-workspace-preflight` and `document-control-api` gate conversational-AI releases on both workspace security (`audit_workspace`, `conversational_ai` pack) and approved grounding document versions (`GET /documents/:id/approval`) via [`integrations/document-control-api/`](integrations/document-control-api/README.md).
 Run: `python3 integrations/document-control-api/run_example.py --use-fixture-runner && pytest -v tests/test_document_control_api_integration.py`
 Measured before -> after on `approval_cases.json`: workspace-only **`3 / 6`** -> combined **`6 / 6` matched** (`7 / 7` integration tests passing).
+
+## Hybrid & On-Premises Infrastructure Preflight (`hybrid_infra_preflight`)
+
+After this, infrastructure engineers can validate on-premises and multi-cloud architecture manifests covering `OpenStack`, `Kubernetes`, `Ceph`, `Hadoop`, and `Spark` (across `on_prem`, `aws`, `azure`, and `gcp`) against 9 operational controls — odd HA control-plane quorum (`>= 3`), Ceph replication and failure domains (`>= 3`), Hadoop/Spark data-node capacity (`>= 2`), encryption at rest, TLS in transit, network isolation, tested backups, HTTPS handover runbooks, and Python automation — with a deterministic SHA-256 digest using `python3 -m cloud_preflight.hybrid_infra_preflight --eval`.
+
+```bash
+python3 -m cloud_preflight.hybrid_infra_preflight --eval && pytest -v tests/test_hybrid_infra_preflight.py
+```
+
+Measured on the fixed 12-case suite (`4` valid, `8` unsafe): node-count baseline (`control_plane_nodes >= 1`) classifies **`4 / 12`** cases correctly -> `validate_hybrid_architecture` classifies **`12 / 12`** (`7 / 7` tests passing, zero new dependencies, exit `0` approved / `2` blocked). Limits: validates declarative JSON architecture manifests offline without probing live OpenStack, Ceph, or Kubernetes clusters.
