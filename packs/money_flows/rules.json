@@ -1,0 +1,56 @@
+{
+  "pack": "money_flows",
+  "version": "1.0.0",
+  "rules": [
+    {
+      "id": "MF-001",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "multi_currency_accounts_ok",
+      "message": "Multi-currency accounts must use valid 3-letter uppercase ISO 4217 codes, integer minor-unit precision, integer-only balances, and a zero-sum ledger (debits == credits).",
+      "remediation": "Set accounts.currencies to uppercase ISO 4217 codes, minorUnitPrecision ints (0-4), integerMinorUnitsOnly=true, and balanced ledgerDebitsMinor == ledgerCreditsMinor.",
+      "source_url": "https://www.iso.org/iso-4217-currency-codes.html"
+    },
+    {
+      "id": "MF-002",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "incoming_funds_idempotent_ok",
+      "message": "Incoming fund collections must require idempotency keys (TTL >= 86400s), verify webhook signatures, segregate reconciliation accounts, and route unmatched receipts to a suspense queue.",
+      "remediation": "Set incoming.idempotencyKeyRequired=true, idempotencyTtlSeconds >= 86400, webhookSignatureVerified=true, segregatedReconciliationAccount=true, and unmatchedAction='suspense_queue'.",
+      "source_url": "https://docs.stripe.com/api/idempotent_requests"
+    },
+    {
+      "id": "MF-003",
+      "severity": "critical",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "outgoing_payments_bounded_ok",
+      "message": "Cross-border outgoing payments must declare allowed settlement rails, cap per-transfer integer minor units within railCapMinor, require dual approval (> 0), and configure UTC cutoffs.",
+      "remediation": "Set outgoing.settlementRails from {fps, chaps, sepa, swift, ach, bacs}, 1 <= maxTransferMinor <= railCapMinor, dualApprovalThresholdMinor >= 1, and cutoffUtcConfigured=true.",
+      "source_url": "https://www.bankofengland.co.uk/payment-and-settlement/chaps"
+    },
+    {
+      "id": "MF-004",
+      "severity": "high",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "fx_settlement_controls_ok",
+      "message": "Cross-currency conversions must lock quoted FX rates with bounded TTL (1-300s), explicit rounding policy (half_even or half_up), and explicit fee attribution (sha, our, ben).",
+      "remediation": "Set fx.quoteLocked=true, quoteTtlSeconds in 1..300, roundingPolicy in {half_even, half_up}, and feeAttribution in {sha, our, ben}.",
+      "source_url": "https://www.iso20022.org/iso-20022-message-definitions"
+    },
+    {
+      "id": "MF-005",
+      "severity": "high",
+      "weight": 20,
+      "kind": "require_true",
+      "field": "regional_failover_obs_ok",
+      "message": "Global payment services must run in >= 2 active regions, emit payment-correlation trace IDs, alert on any non-zero reconciliation drift (threshold == 0), and enforce TLS 1.2 or 1.3.",
+      "remediation": "Configure >= 2 unique resilience.activeRegions, paymentCorrelationTraceEnabled=true, driftAlertThresholdMinor=0, and tlsMinVersion in {1.2, 1.3}.",
+      "source_url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/plan-for-multi-region-resilience.html"
+    }
+  ]
+}

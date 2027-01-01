@@ -691,3 +691,11 @@ python3 -m cloud_preflight.hybrid_infra_preflight --eval && pytest -v tests/test
 ```
 
 Measured on the fixed 12-case suite (`4` valid, `8` unsafe): node-count baseline (`control_plane_nodes >= 1`) classifies **`4 / 12`** cases correctly -> `validate_hybrid_architecture` classifies **`12 / 12`** (`7 / 7` tests passing, zero new dependencies, exit `0` approved / `2` blocked). Limits: validates declarative JSON architecture manifests offline without probing live OpenStack, Ceph, or Kubernetes clusters.
+
+## Multi-Currency Payment Flows Preflight (`money_flows`)
+
+After this, platform and payments engineers can validate multi-currency accounts, incoming fund collections, and cross-border outgoing payment manifests with `python3 -B -m pytest tests/test_money_flows.py -v` (or `audit_money_flows(bundle)`).
+
+Covers 5 declarative controls in [packs/money_flows/rules.json](packs/money_flows/rules.json): ISO 4217 currency codes with integer minor-unit zero-sum ledger (`debits == credits`), idempotent/signed incoming collections with suspense queue handling, bounded outgoing settlement rails (`fps`, `chaps`, `sepa`, `swift`, `ach`, `bacs`) with dual approval and UTC cutoffs, locked FX quotes (`<= 300s`) with explicit rounding/fee attribution, and multi-region failover with zero-drift alerting and TLS `1.2`/`1.3`.
+
+Measured on the 12-case eval suite (`evaluate_money_flows_suite`): `0 / 12` before (`ImportError`) -> **`12 / 12` matched** (`hardened_score: 100`, `flawed_score: 0`, `max_degraded_score: 80`, `6 / 6` tests passing, zero new dependencies). Limits: validates declarative JSON manifests offline without calling bank rails, FX quote APIs, or live ledger databases.
